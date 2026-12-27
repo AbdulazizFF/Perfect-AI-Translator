@@ -1,0 +1,16 @@
+{"kind":"initial","language":"en","mode":"economy","pairs":20,"both":[],"hits":0,"valid":0,"calls":20,"empty":0,"truncated":1,"tokens":1105,"medianMs":827}
+{"kind":"initial","language":"en","mode":"balanced","pairs":20,"both":[],"hits":0,"valid":0,"calls":40,"empty":0,"truncated":0,"tokens":2482,"medianMs":1217}
+{"kind":"initial","language":"fr","mode":"economy","pairs":20,"both":[],"hits":0,"valid":0,"calls":20,"empty":0,"truncated":0,"tokens":1131,"medianMs":761}
+{"kind":"initial","language":"fr","mode":"balanced","pairs":20,"both":[],"hits":0,"valid":0,"calls":40,"empty":0,"truncated":0,"tokens":2614,"medianMs":1159}
+{"kind":"initial","language":"ja","mode":"economy","pairs":20,"both":[],"hits":0,"valid":0,"calls":20,"empty":0,"truncated":0,"tokens":1144,"medianMs":731}
+{"kind":"initial","language":"ja","mode":"balanced","pairs":20,"both":[],"hits":0,"valid":0,"calls":40,"empty":0,"truncated":0,"tokens":2621,"medianMs":1206}
+{"kind":"initial","language":"all","mode":"economy","pairs":60,"both":[],"hits":0,"valid":0,"calls":60,"empty":0,"truncated":1,"tokens":3380,"medianMs":759}
+{"kind":"initial","language":"all","mode":"balanced","pairs":60,"both":[],"hits":0,"valid":0,"calls":120,"empty":0,"truncated":0,"tokens":7717,"medianMs":1181}
+{"kind":"compact","language":"en","mode":"economy","pairs":20,"both":[],"hits":3,"valid":20,"calls":20,"empty":0,"truncated":0,"tokens":1005,"medianMs":347}
+{"kind":"compact","language":"en","mode":"balanced","pairs":20,"both":[],"hits":4,"valid":38,"calls":40,"empty":0,"truncated":1,"tokens":2357,"medianMs":463}
+{"kind":"compact","language":"fr","mode":"economy","pairs":20,"both":[],"hits":0,"valid":20,"calls":20,"empty":0,"truncated":0,"tokens":1031,"medianMs":370}
+{"kind":"compact","language":"fr","mode":"balanced","pairs":20,"both":[],"hits":1,"valid":40,"calls":40,"empty":0,"truncated":0,"tokens":2485,"medianMs":419}
+{"kind":"compact","language":"ja","mode":"economy","pairs":20,"both":[],"hits":1,"valid":19,"calls":20,"empty":0,"truncated":0,"tokens":1032,"medianMs":340}
+{"kind":"compact","language":"ja","mode":"balanced","pairs":20,"both":[],"hits":4,"valid":38,"calls":40,"empty":0,"truncated":0,"tokens":2538,"medianMs":542}
+{"kind":"compact","language":"all","mode":"economy","pairs":60,"both":[],"hits":4,"valid":59,"calls":60,"empty":0,"truncated":0,"tokens":3068,"medianMs":342}
+{"kind":"compact","language":"all","mode":"balanced","pairs":60,"both":[],"hits":9,"valid":116,"calls":120,"empty":0,"truncated":1,"tokens":7380,"medianMs":463}

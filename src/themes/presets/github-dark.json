@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "GitHub Dark",
+  "type": "dark",
+  "colors": {
+    "reader.background": "#0d1117",
+    "reader.foreground": "#c9d1d9",
+    "reader.heading": "#f0f6fc",
+    "reader.translation": "#e6edf3",
+    "reader.original": "#9198a1",
+    "reader.link": "#58a6ff",
+    "reader.selection": "#264f78",
+    "reader.accent": "#7ee787",
+    "reader.toolbar": "#161b22",
+    "reader.border": "#30363d",
+    "reader.codeBackground": "#010409"
+  }
+}

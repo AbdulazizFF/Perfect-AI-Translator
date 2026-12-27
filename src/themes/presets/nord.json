@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Nord",
+  "type": "dark",
+  "colors": {
+    "reader.background": "#2e3440",
+    "reader.foreground": "#e5e9f0",
+    "reader.heading": "#88c0d0",
+    "reader.translation": "#eceff4",
+    "reader.original": "#b4c1d2",
+    "reader.link": "#8fbcbb",
+    "reader.selection": "#455771",
+    "reader.accent": "#a3be8c",
+    "reader.toolbar": "#272d38",
+    "reader.border": "#4c566a",
+    "reader.codeBackground": "#212731"
+  }
+}

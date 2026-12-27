@@ -1,0 +1,11 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "types": ["chrome", "node"],
+    "lib": ["DOM", "DOM.Iterable", "ES2024"]
+  },
+  "include": ["entrypoints", "src", "tests", "wxt.config.ts", ".wxt/wxt.d.ts"]
+}

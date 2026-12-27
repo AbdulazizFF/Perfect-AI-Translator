@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "One Dark",
+  "type": "dark",
+  "colors": {
+    "reader.background": "#282c34",
+    "reader.foreground": "#abb2bf",
+    "reader.heading": "#e5c07b",
+    "reader.translation": "#dce1ea",
+    "reader.original": "#a4abba",
+    "reader.link": "#61afef",
+    "reader.selection": "#3e5069",
+    "reader.accent": "#98c379",
+    "reader.toolbar": "#21252b",
+    "reader.border": "#454c59",
+    "reader.codeBackground": "#1d2128"
+  }
+}

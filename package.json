@@ -1,0 +1,29 @@
+{
+  "name": "ai-translator-extension",
+  "version": "0.4.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "node scripts/schema.mjs && wxt prepare",
+    "build": "node scripts/schema.mjs && wxt build",
+    "package": "node scripts/schema.mjs && wxt zip",
+    "check": "npm run prepare && tsc --noEmit",
+    "test": "node scripts/schema.mjs && vitest run tests/unit",
+    "browser": "npm run build && playwright test tests/browser",
+    "mock": "node scripts/mock.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/chrome": "latest",
+    "@types/node": "^24",
+    "ajv": "8.20.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wxt": "0.21.5"
+  },
+  "dependencies": {
+    "highlight.js": "^11.13.0",
+    "jsonc-parser": "^3.3.1",
+    "marked": "^18.4.4"
+  }
+}

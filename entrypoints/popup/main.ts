@@ -1,0 +1,451 @@
+import { t, translatedMessage } from '../../src/i18n/locale'
+import '../../src/platform/font-picker'
+import { siteEditor } from '../../src/platform/site-ui'
+import type { siteState } from '../../src/core/config'
+import { glossary, selectPair } from './glossary'
+import { formatTerms, type Term } from '../../src/core/terms'
+import type { HistoryRow } from '../../src/contracts/messages'
+import type { Reading, Scope } from '../../src/core/reader'
+import { vaultControls } from '../../src/platform/vault-ui'
+import '../../src/theme.css'
+import { call, field, run } from '../../src/platform/ui'
+import type { Connection, Preferences } from '../../src/core/config'
+import type { Plan } from '../../src/core/plan'
+
+const go = field('go'),
+  target = field('target'),
+  profile = field('profile')
+let blocked = false
+let affected: HistoryRow[] | undefined
+let revision: number, approval: string | undefined
+function reset() {
+  approval = undefined
+  affected = undefined
+  field('summarize').checked = false
+  field('review').hidden = field('cancel').hidden = true
+  go.textContent = t('معاينة النص قبل الإرسال')
+}
+const language = field('language'),
+  scope = field('scope'),
+  view = field('view')
+let running: string | undefined
+function active(id?: string) {
+  running = id
+  field('stop').hidden = !id
+}
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (
+    sender.id === chrome.runtime.id &&
+    !sender.tab &&
+    message.kind === 'progress' &&
+    message.id === running
+  ) {
+    field('status').textContent = translatedMessage(message.message)
+    if (!message.running) active()
+  }
+})
+let secured = false
+const refresh = vaultControls((state) => {
+  field('vault').hidden = !secured || state === 'local'
+  if (secured && state !== 'open' && state !== 'local') {
+    reset()
+    active()
+  }
+})
+field('reader').onclick = () =>
+  run(async () => {
+    await call({ kind: 'reader' })
+    window.close()
+  })
+field('settings').onclick = () => chrome.runtime.openOptionsPage()
+run(async () => {
+  const { fastPreference, smartDirection } = await chrome.storage.local.get([
+    'fastPreference',
+    'smartDirection',
+  ])
+  field('smartDirection').checked = smartDirection === true
+  field('smartDirection').onchange = () =>
+    run(async () => {
+      await call({ kind: 'direction', smart: field('smartDirection').checked })
+    })
+  const data = await call<{
+    memory: boolean
+    state?: {
+      cached?: number
+      partial?: boolean
+      id?: string
+      reading?: Reading
+      only: boolean
+      warning?: string
+      attempts: number
+      completed?: number
+      tokens: number | null
+      usage: { profile: string; calls: number; tokens: number | null }[]
+      profile?: string
+    }
+    revision: number
+    host?: string
+    site?: ReturnType<typeof siteState>
+    terms: Term[]
+    needsApproval?: boolean
+    connection?: Connection
+    preferences: Preferences & { blocked: boolean }
+  }>({ kind: 'open' })
+  field('undo').hidden = !data.state && (!data.connection || !!data.needsApproval)
+  if (data.needsApproval || !data.connection) {
+    field('welcome').hidden = false
+    const settings = field('settings')
+    field('welcome').append(settings)
+    settings.className = 'primary'
+    settings.textContent = data.needsApproval ? t('مراجعة الاتصال') : t('إعداد اتصال')
+    field('prompt').append(field('status'))
+    field('status').textContent = data.needsApproval
+      ? t('راجع الوجهة واربط المفتاح عند الحاجة واختبر الاتصال من الإعدادات.')
+      : t('أضف نموذجًا لترجمة أول صفحة')
+    return
+  }
+  revision = data.revision
+  secured = !!data.connection.binding
+  if (secured) {
+    field('auth').textContent = t('مفتاح محلي')
+    await refresh()
+  }
+  field('forceRow').hidden = !data.memory
+  field('panel').hidden = false
+  field('extras').hidden = field('reader').hidden = false
+  target.value = data.preferences.target
+  profile.value = data.preferences.profile
+  if (data.state) {
+    const { id, reading, only, warning, attempts, completed } = data.state
+    active(id)
+    field('usage').hidden = !data.state.usage.length
+    field('usage').textContent =
+      data.state.usage
+        .map(({ profile, calls, tokens }) => {
+          const name =
+            profile === 'deep' ? t('موسّع') : profile === 'economy' ? t('اقتصادي') : t('متوازن')
+          return name + ' · ' + calls + t(' محاولة · رموز الإدخال ') + (tokens ?? t('غير مقاسة'))
+        })
+        .join(' / ') + t(' · التكلفة غير معروفة')
+    profile.value = data.state.profile ?? profile.value
+    view.value = only ? 'only' : 'both'
+    if (reading) {
+      scope.value = reading.scope
+      language.value = reading.source ?? ''
+      target.value = reading.target
+    }
+    field('status').textContent =
+      (warning && translatedMessage(warning)) ||
+      (data.state.cached ? t('من الذاكرة ') + data.state.cached + ' · ' : '') +
+        (data.state.partial ? t('بعض النصوص غير محفوظة. عاين للترجمة · ') : '') +
+        (id ? t('الترجمة نشطة · اكتملت ') + completed + ' · ' : '') +
+        attempts +
+        ' / ' +
+        (data.preferences.requestLimit ?? 30) +
+        t(' محاولة · رموز الإدخال ') +
+        (data.state.tokens ?? t('غير مقاسة'))
+  }
+  field('url').textContent = data.connection.endpoint
+  field('model').textContent = data.connection.model
+  field('fastRow').hidden = scope.value !== 'page'
+  field('fast').checked =
+    data.state?.reading?.fast ??
+    (typeof fastPreference === 'boolean' ? fastPreference : /deepseek/i.test(data.connection.model))
+  const host = data.host
+  if (host && data.site) {
+    field('site').hidden = false
+    field('siteName').textContent = host
+    const render = (site: ReturnType<typeof siteState>) => {
+      blocked = site.effective.blocked
+      go.disabled = blocked
+      field('profileSource').textContent = blocked
+        ? t('حظر الموقع')
+        : profile.value === site.effective.profile
+          ? t(site.source)
+          : t('اختيار التبويب')
+      siteEditor(
+        host,
+        site,
+        () => revision,
+        (nextRevision, nextSite) => {
+          revision = nextRevision
+          active()
+          reset()
+          profile.value = nextSite.effective.profile
+          render(nextSite)
+        },
+      )
+    }
+    render(data.site)
+  }
+  if (host)
+    glossary(host, data.terms, async (terms) => {
+      const saved = await call<{ revision: number; terms: Term[] }>({
+        kind: 'terms',
+        host,
+        terms,
+        revision,
+      })
+      revision = saved.revision
+      reset()
+      active()
+      await history()
+      return saved.terms
+    })
+  if (data.state) await history()
+  if (data.preferences.blocked) {
+    go.disabled = true
+    field('status').textContent = t('الترجمة متوقفة لهذا الموقع')
+  }
+})
+const retry = field('retry')
+async function history() {
+  const rows = await call<HistoryRow[]>({ kind: 'history' })
+  const groups = new Map<string, HistoryRow[]>()
+  for (const row of rows.filter((r) => r.stale)) {
+    const pair = row.language + ' → ' + row.target
+    if (!groups.has(pair)) groups.set(pair, [])
+    groups.get(pair)!.push(row)
+  }
+  field('affected').hidden = !groups.size
+  field('matches').replaceChildren()
+  for (const [pair, group] of groups) {
+    const button = document.createElement('button')
+    button.textContent = t('معاينة الفقرات المطابقة · ') + group.length + ' · ' + pair
+    button.onclick = () => {
+      if (go.disabled) return
+      reset()
+      affected = group
+      retry.value = group[0]!.key
+      language.value = group[0]!.language
+      target.value = group[0]!.target
+      go.click()
+    }
+    field('matches').append(button)
+  }
+  field('history').hidden = !rows.length
+  retry.replaceChildren(
+    new Option(t('متابعة بالنطاق المعتاد'), ''),
+    ...rows.map((row, i) => new Option(i + 1 + ' · ' + row.text, row.key)),
+  )
+  const choose = () => {
+    reset()
+    const row = rows.find((r) => r.key === retry.value)
+    field('previous').textContent = row
+      ? row.text + t('\nالقرائن المرسلة\n') + (row.contexts.join('\n') || t('دون قرائن إضافية'))
+      : ''
+    if (row) {
+      if (row.terms.length)
+        field('previous').textContent += t('\nالمصطلحات المرسلة\n') + formatTerms(row.terms)
+      selectPair(row.language, row.target)
+      profile.value = row.profile
+      if (!blocked) field('profileSource').textContent = t('اختيار الفقرة')
+      target.value = row.target
+      go.textContent = t('معاينة الفقرة وحدها')
+    }
+  }
+  retry.onchange = choose
+  const preferred = rows.find((row) => row.preferred)
+  if (preferred) {
+    retry.value = preferred.key
+    field('history').setAttribute('open', '')
+    choose()
+  } else field('previous').textContent = ''
+}
+target.oninput = language.oninput = reset
+profile.onchange = () => {
+  reset()
+  if (!blocked) field('profileSource').textContent = t('اختيار التبويب')
+}
+field('force').onchange = reset
+field('fast').onchange = () => {
+  reset()
+  void chrome.storage.local.set({ fastPreference: field('fast').checked })
+}
+scope.onchange = () => {
+  field('fastRow').hidden = scope.value !== 'page'
+  retry.value = ''
+  field('previous').textContent = ''
+  reset()
+}
+view.onchange = () =>
+  run(async () => {
+    await call({ kind: 'view', only: view.value === 'only' })
+  })
+field('stop').onclick = () =>
+  run(async () => {
+    active()
+    reset()
+    await call({ kind: 'stop' })
+    field('status').textContent = t('توقفت الترجمة')
+  })
+field('cancel').onclick = () => {
+  reset()
+  go.focus()
+}
+document.onkeydown = (event) => {
+  if (event.key === 'Escape' && approval) {
+    event.preventDefault()
+    field('cancel').click()
+  }
+}
+field('undo').onclick = () =>
+  run(async () => {
+    reset()
+    active()
+    await call({ kind: 'restore' })
+    retry.value = ''
+    field('history').hidden = field('affected').hidden = true
+    field('status').textContent = t('الأصل ظاهر')
+  })
+// Closing a preview can move another action under the second click.
+document.addEventListener(
+  'click',
+  (event) => {
+    if (event.detail > 1 && event.target instanceof HTMLButtonElement) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  },
+  true,
+)
+
+go.onclick = () =>
+  run(async () => {
+    if (go.disabled) return
+    go.disabled =
+      field('force').disabled =
+      field('fast').disabled =
+      retry.disabled =
+      target.disabled =
+      scope.disabled =
+      language.disabled =
+      profile.disabled =
+        true
+    try {
+      if (!approval) {
+        const preferences = { profile: profile.value, target: target.value } as Preferences
+        const reading = {
+          scope: scope.value as Scope,
+          fast: scope.value === 'page' && !retry.value && field('fast').checked,
+          source: language.value || undefined,
+          target: target.value,
+        }
+        const {
+          id,
+          sample,
+          article,
+          approvedOffset,
+          remaining,
+          length,
+          selection,
+          summaryInput,
+          sourceLimit,
+        } = await call<{
+          id: string
+          sample: Plan
+          article?: boolean
+          approvedOffset: number
+          remaining: number
+          length: number
+          selection?: string
+          summaryInput?: string
+          sourceLimit: number
+        }>({
+          kind: 'preview',
+          force: field('force').checked,
+          retry: retry.value || undefined,
+          affected: affected?.slice(1).map((row) => row.key),
+          preferences,
+          reading,
+          revision,
+        })
+        active()
+        await call({ kind: 'view', only: view.value === 'only' })
+        field('summaryConsent').hidden = !summaryInput
+        field('summaryInput').textContent = summaryInput ?? ''
+        field('style').textContent = sample.instructions ?? ''
+        field('terms').textContent = formatTerms(sample.terms) || t('دون مصطلحات مطابقة للعينة')
+        const extent = affected
+          ? t('الفقرات المطابقة وحدها · عينة القرائن والمصطلحات للفقرة الأولى')
+          : retry.value
+            ? t('الفقرة المختارة')
+            : scope.value === 'page'
+              ? article
+                ? t('محتوى وضع القراءة فقط، بما فيه النص الذي يضاف أثناء القراءة')
+                : t('عينة من الصفحة وكل نص ظاهر يضاف عند التمرير')
+              : (scope.value === 'selection' ? t('التحديد') : t('الفقرة الأولى')) +
+                ' · ' +
+                length +
+                t(' محرف')
+        field('extent').textContent =
+          (approvedOffset
+            ? t('استُخدمت ') +
+              approvedOffset +
+              t(' محاولة. الموافقة تسمح بما يصل إلى ') +
+              remaining +
+              t(' محاولة إضافية قد تُحتسب عليك. ')
+            : '') +
+          extent +
+          (reading.fast ? t(' · تجميع حتى 12 مقطعًا وعرض النتائج معًا') : '') +
+          t(' · حتى ') +
+          sourceLimit +
+          t(' محرف لكل طلب · المتبقي ') +
+          remaining +
+          t(' محاولة')
+        field('source').textContent =
+          affected?.map((row) => row.text).join('\n') ??
+          selection ??
+          sample.batch?.join('\n') ??
+          sample.source
+        field('context').textContent = sample.context || t('دون قرائن إضافية')
+        field('review').hidden = field('cancel').hidden = false
+        go.textContent = affected
+          ? t('أعد ترجمة الفقرات المطابقة')
+          : retry.value
+            ? t('أعد ترجمة الفقرة')
+            : scope.value === 'page'
+              ? approvedOffset
+                ? t('متابعة بموافقة إضافية')
+                : t('ترجم الصفحة')
+              : scope.value === 'selection'
+                ? t('ترجم التحديد')
+                : t('ترجم الفقرة')
+        field('reviewTitle').focus()
+        approval = id
+      } else {
+        const id = approval
+        field('force').checked = false
+        const summarize = field('summarize').checked
+        reset()
+        go.textContent = t('جارٍ الإرسال')
+        try {
+          active(id)
+          await call({ kind: 'confirm', id, summarize })
+          if (running === id && (retry.value || scope.value !== 'page')) {
+            active()
+            field('status').textContent = t('اكتملت الترجمة')
+          }
+          await history()
+        } catch (error) {
+          if (running === id) {
+            active()
+            throw error
+          }
+        } finally {
+          reset()
+        }
+      }
+    } finally {
+      if (secured) await refresh()
+      go.disabled = blocked
+      field('force').disabled =
+        field('fast').disabled =
+        retry.disabled =
+        target.disabled =
+        scope.disabled =
+        language.disabled =
+        profile.disabled =
+          false
+    }
+  })

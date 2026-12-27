@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Dracula",
+  "type": "dark",
+  "colors": {
+    "reader.background": "#282a36",
+    "reader.foreground": "#f8f8f2",
+    "reader.heading": "#bd93f9",
+    "reader.translation": "#f8f8f2",
+    "reader.original": "#b6bad3",
+    "reader.link": "#8be9fd",
+    "reader.selection": "#52476e",
+    "reader.accent": "#ff79c6",
+    "reader.toolbar": "#21222c",
+    "reader.border": "#44475a",
+    "reader.codeBackground": "#1e1f29"
+  }
+}

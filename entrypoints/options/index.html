@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>إعدادات Perfect AI Translator</title>
+  </head>
+  <body class="options">
+    <main>
+      <header>
+        <h1>
+          <span class="brand"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M3 5h11M8.5 3v2m3 0C11 10 8 14 3 16m2-8c1 3 3 5 6 7m1 6 4.5-12H18l4 12m-8.5-4h7"
+              /></svg></span
+          >إعدادات المترجم
+        </h1>
+        <div class="theme">
+          <label for="theme">المظهر</label
+          ><select id="theme">
+            <option value="auto">مظهر النظام</option>
+            <option value="light">فاتح</option>
+            <option value="dark">داكن</option>
+          </select>
+        </div>
+      </header>
+      <label class="interface-language">لغة الواجهة<select id="uiLanguage">
+        <option value="auto">لغة المتصفح</option><option value="ar">العربية</option><option value="en">English</option>
+      </select></label>
+      <div class="columns">
+        <div class="card connection">
+          <h2>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M9 3v4m6-4v4M6 7h12v4a6 6 0 0 1-12 0zM12 17v4" /></svg
+            >اتصال الترجمة
+          </h2>
+          <label for="provider">مزوّد الخدمة</label>
+          <select id="provider" disabled>
+            <option disabled value="">اختر مزوّدًا أو أدخل الاتصال يدويًا</option>
+            <option value="custom">اتصال مخصّص</option>
+          </select>
+          <div class="pair">
+            <div>
+              <label for="model">معرّف النموذج</label>
+              <input id="model" dir="ltr" placeholder="local-small" spellcheck="false" />
+            </div>
+            <div>
+              <label for="profile">السياق الافتراضي</label>
+              <select id="profile">
+                <option value="balanced">متوازن</option>
+                <option value="economy">اقتصادي</option>
+                <option value="deep">موسّع</option>
+              </select>
+            </div>
+          </div>
+          <small id="providerHint"></small>
+          <label for="auth">طريقة المصادقة</label>
+          <select id="auth">
+            <option value="none">بدون مفتاح</option>
+            <option value="saved" id="saved" disabled>المفتاح المحفوظ لهذه الوجهة</option>
+            <option id="newKey" value="new">ربط مفتاح جديد (Bearer)</option>
+          </select>
+
+          <section id="vault" hidden>
+            <label id="protectRow" hidden><input type="checkbox" id="protect" /> طلب كلمة مرور لحماية المفتاح (اختياري)</label>
+            <strong id="vaultState"></strong>
+            <div id="passphrase">
+              <label for="password">عبارة مرور الخزنة</label>
+              <input type="password" id="password" autocomplete="off" dir="auto" />
+              <label id="rememberRow" hidden
+                ><input type="checkbox" id="remember" /> إبقاء الخزنة مفتوحة حتى إغلاق المتصفح أو
+                القفل اليدوي</label
+              >
+              <button id="localize" hidden>حفظ على هذا الجهاز بدون كلمة مرور</button>
+              <small id="localHint" hidden>أدخل عبارة المرور الحالية مرة أخيرة. سيتمكن من يستخدم ملف المتصفح هذا من استخدام المفتاح.</small>
+              <button id="unlock" hidden>فتح مؤقت</button>
+            </div>
+            <button id="lock" hidden>قفل الخزنة</button>
+            <div id="create" hidden>
+              <label for="confirmation">تأكيد العبارة</label>
+              <input type="password" id="confirmation" dir="auto" autocomplete="off" />
+              <small>اختر عبارة قوية. لا يمكن استعادة العبارة إذا فقدتها.</small>
+            </div>
+            <div id="replace" hidden>
+              <label for="token">مفتاح الخدمة</label>
+              <input type="password" id="token" dir="ltr" autocomplete="off" />
+              <small>بعد نجاح الفحص سيحل هذا المفتاح محل المفتاح السابق.</small>
+            </div>
+            <small id="storageNotice">يُحفظ المفتاح محليًا دون كلمة مرور. يستطيع من يستخدم ملف المتصفح هذا استخدامه. لا يدخل المفتاح في تصدير الإعدادات.</small>
+          </section>
+
+          <details open id="protocol">
+            <summary>العنوان وصيغة الطلب</summary>
+            <label for="adapter">صيغة الطلب</label>
+            <select dir="ltr" id="adapter">
+              <option value="openai-chat">OpenAI Chat Completions</option>
+              <option value="claude-messages">Claude Messages</option>
+              <option value="openai-responses">OpenAI Responses</option>
+            </select>
+            <label for="url">عنوان الطلب الكامل دون أسرار</label>
+            <textarea
+              id="url"
+              dir="ltr"
+              rows="2"
+              spellcheck="false"
+              placeholder="http://127.0.0.1:8080/v1/chat/completions"
+            ></textarea>
+          </details>
+          <details id="custom">
+            <summary>ترويسات الطلب</summary>
+            <small
+              >القيم سرية افتراضيًا. تُصدّر الأسماء والنصوص العامة والبادئات فقط للصفوف المفعّلة. تعطيل
+              ترويسة سرية ثم الحفظ يتطلب إدخال سرّها من جديد لتفعيلها.</small
+            >
+            <div id="headers"></div>
+            <button id="addHeader">＋ إضافة ترويسة</button>
+            <template id="headerTemplate">
+              <section>
+                <div class="pair">
+                  <label
+                    >اسم الترويسة<input
+                      class="name"
+                      dir="ltr"
+                      placeholder="x-opencode-session"
+                      autocomplete="off"
+                  /></label>
+                  <label
+                    >نوع القيمة<select class="source">
+                      <option value="secret">قيمة سرية محلية</option>
+                      <option value="public">نص عام يُصدّر</option>
+                      <option value="sessionId">معرّف جلسة تلقائي</option>
+                    </select></label
+                  >
+                </div>
+                <label
+                  >القيمة السرية<input class="secret" type="password" dir="ltr" autocomplete="off"
+                /></label>
+                <label
+                  >بادئة عامة اختيارية قبل السر، مع المسافة إن لزمت<input
+                    class="prefix"
+                    dir="ltr"
+                    placeholder="Bearer "
+                    autocomplete="off"
+                /></label>
+                <label hidden
+                  >النص العام<input class="literal" dir="ltr" autocomplete="off"
+                /></label>
+                <label
+                  ><input class="override" type="checkbox" /> أؤكد استبدال الترويسة التلقائية أو
+                  استخدام هذا السر بدل مفتاح الخدمة</label
+                >
+                <div class="pair">
+                  <label><input class="enabled" type="checkbox" checked /> مفعّلة</label>
+                  <button class="remove">حذف الترويسة</button>
+                </div>
+                <small class="error" role="alert"></small>
+              </section>
+            </template>
+          </details>
+        </div>
+        <div class="sidebar">
+          <div class="card approval">
+            <h2>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM8.5 11.5l2.5 2.5 5-5" /></svg
+              >مراجعة الاتصال
+            </h2>
+            <section>
+              <strong id="consent"></strong>
+              <code id="endpoint" dir="ltr"></code>
+              <pre id="headerPreview" dir="ltr"></pre>
+            </section>
+            <p>
+              يرسل الفحص جملة ثابتة واحدة وقد تُحتسب عليك تكلفتها. تحقّق من العنوان والمنفذ قبل
+              المتابعة.
+            </p>
+            <button class="primary" id="test" disabled>اختبر الاتصال واحفظه</button>
+            <button id="revert" hidden>العودة إلى الاتصال المحفوظ</button>
+          </div>
+          <div class="card tools">
+            <h2>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 6h4m4 0h10M3 17h10m4 0h4M7 4h4v4H7zM13 15h4v4h-4z" /></svg
+              >تفضيلات الترجمة
+            </h2>
+            <details id="advanced">
+              <summary>السياق وحدود الطلبات</summary>
+              <small
+                >تفضيلات المستخدم. الاقتصادي بلا قرائن، والمتوازن يضيف عنوان القسم وجملة من كل جانب،
+                والموسّع يضيف جملًا أخرى ويتيح طلب ملخص.</small
+              >
+              <label
+                >تعليمات الترجمة العامة دون أسرار<textarea
+                  id="instructions"
+                  dir="auto"
+                  rows="2"
+                  maxlength="400"
+                ></textarea>
+              </label>
+              <div class="pair">
+                <label
+                  >مجموع محارف النص والقرائن (20–1900)<input
+                    id="inputLimit"
+                    type="number"
+                    min="20"
+                    max="1900"
+                    required
+                /></label>
+                <label
+                  >محارف النص لكل طلب (20–1000)<input
+                    id="sourceLimit"
+                    type="number"
+                    min="20"
+                    max="1000"
+                    required
+                /></label>
+                <label
+                  >محارف القرائن (0–900)<input
+                    id="contextLimit"
+                    type="number"
+                    min="0"
+                    max="900"
+                    placeholder="100 متوازن، 400 موسّع"
+                /></label>
+                <label
+                  >الفقرات لكل طلب (1–4)<input
+                    id="batchSize"
+                    type="number"
+                    min="1"
+                    max="4"
+                    required
+                /></label>
+                <label
+                  >محاولات المستند (1–30)<input
+                    id="requestLimit"
+                    type="number"
+                    min="1"
+                    max="30"
+                    required
+                /></label>
+              </div>
+              <small
+                >اترك مساحة للجواب والتعليمات ضمن نافذة النموذج. الحد الأعلى للمتوازن 400 محرف. اختر
+                فقرة واحدة للنص العادي أو أكثر لنموذج يدعم JSON.</small
+              >
+              <button id="defaults">إعادة القيم الافتراضية</button
+              ><button id="tune" disabled>حفظ السياق دون اتصال</button>
+            </details>
+            <details>
+              <summary>قواعد المواقع</summary>
+              <label
+                >اسم المضيف دون مسار أو منفذ<input
+                  dir="ltr"
+                  id="siteName"
+                  list="sites"
+                  placeholder="docs.example.org"
+              /></label>
+              <datalist id="sites"></datalist>
+              <div hidden id="siteControls">
+                <small id="profileSource"></small>
+                <label
+                  >نمط الموقع<select id="siteProfile">
+                    <option value="">الرجوع إلى تفضيل المستخدم أو الافتراضي</option>
+                    <option value="balanced">متوازن</option>
+                    <option value="economy">اقتصادي</option>
+                    <option value="deep">موسّع</option>
+                  </select></label
+                >
+                <button id="saveSite">حفظ نمط الموقع</button>
+                <button id="blockSite">حظر الموقع الآن</button>
+              </div>
+              <small>لتعديل القاموس افتح الإضافة من صفحة الموقع.</small>
+            </details>
+
+            <details id="fonts">
+          <summary>الخط الافتراضي لكل لغة</summary>
+          <label>لغة القراءة<input id="fontLanguage" dir="ltr" value="ar" list="fontTags"></label><datalist id="fontTags"><option value="ar">العربية</option><option value="en">الإنجليزية</option><option value="fr">الفرنسية</option><option value="ja">اليابانية</option><option value="es">الإسبانية</option></datalist>
+          <label id="fontLabel" for="languageFont">الخط الافتراضي</label>
+          <select id="languageFont"></select>
+          <p id="fontSample" dir="auto"></p>
+          <button id="listFonts" type="button">عرض الخطوط المثبّتة في المتصفح</button>
+          <small>إذن الخطوط اختياري لقراءة الأسماء فقط. لن نغيّر إعدادات المتصفح.</small>
+          <details><summary>كتابة اسم خط مثبّت</summary>
+          <input id="fontName" aria-label="اسم الخط" dir="auto" placeholder="Noto Naskh Arabic" maxlength="120"/>
+          <button id="saveFont" type="button">حفظ الخط</button></details>
+          <small role="status" id="fontStatus"></small>
+        </details>
+        <details id="themes">
+              <summary>ثيمات وضع القراءة</summary>
+              <label>ثيماتك<select id="themeList"></select></label>
+              <button id="applyTheme">تطبيق على القارئ</button>
+              <label><input type="checkbox" id="syncTheme" /> استخدام ألوان القارئ في واجهة الإضافة أيضًا</label>
+              <label>استيراد وتطبيق ثيم JSON أو VS Code<input id="themeFile" type="file" accept=".json,.jsonc" /></label>
+              <small>يتم استيراد الألوان المتوفرة في الملف فقط. خصّص الخط والألوان من «Aa المظهر» داخل القارئ.</small>
+              <button id="downloadTheme">تصدير الثيم المحدد</button>
+              <button id="removeTheme" disabled>حذف الثيم المستورد</button>
+              <p id="themeStatus" role="status"></p>
+            </details>
+            <details id="memory">
+              <summary>ذاكرة الترجمة المحلية المشفّرة</summary>
+              <label><input id="memoryEnabled" type="checkbox" /> حفظ الترجمات على هذا الجهاز</label>
+              <small>عند تحديث الصفحة في التبويب نفسه تستعيد الإضافة الدفعات المطابقة فقط، بلا إرسال تلقائي. لا حفظ في التصفح الخاص أو في ملف الإعدادات.</small>
+              <label>حذف تلقائي بعد
+                <select id="memoryDays">
+                  <option value="1">يوم واحد</option>
+                  <option value="7">7 أيام</option>
+                  <option value="30" selected>30 يومًا</option>
+                  <option value="90">90 يومًا</option>
+                </select>
+              </label>
+              <small>تبدأ المدة عند حفظ الترجمة. نحذف الأقدم عند امتلاء الذاكرة. إيقافها يمسح المحفوظات.</small>
+              <button id="saveMemory" type="button">حفظ إعدادات الذاكرة</button>
+              <p role="status" id="memoryStats"></p>
+              <label>مسح موقع واحد<input id="memoryHost" dir="ltr" placeholder="github.com" /></label>
+              <button type="button" id="clearHost" disabled>مسح ترجمة الموقع</button>
+              <button type="button" id="clearAll" disabled>مسح الذاكرة بالكامل</button>
+            </details>
+
+            <details id="transfer">
+              <summary>نقل الإعدادات عبر JSON</summary>
+              <button id="previewExport">معاينة تصدير الإعدادات المحفوظة</button>
+              <section id="exportReview" hidden>
+                <p>
+                  قد تكشف أسماء المواقع والقواميس والتعليمات وعنوان الاتصال معلومات شخصية. راجع
+                  الملف قبل مشاركته. لا يتضمن مفاتيح الخدمة أو معرّفات الجلسة.
+                </p>
+                <pre id="exportContent" tabindex="0" dir="ltr"></pre>
+                <div class="pair">
+                  <button class="primary" id="download">تنزيل الملف المعروض</button>
+                  <button id="closeExport">إغلاق المعاينة</button>
+                </div>
+              </section>
+              <label
+                >ملف الإعدادات (JSON، الإصدار ١، حتى ٤ ميبيبايت)
+                <input id="importFile" type="file" accept=".json,application/json" />
+              </label>
+              <button id="previewImport">معاينة الاستيراد</button>
+              <button id="rollback" hidden>معاينة العودة إلى ما قبل الاستيراد الأخير</button>
+              <section id="importReview" hidden>
+                <strong id="changeTitle"></strong>
+                <p>
+                  ستحلّ النسخة المعروضة محل إعداداتك وتتوقف الترجمة. يبقى حظر المواقع الحالي. لا
+                  تنتقل الأذونات أو المفاتيح.
+                </p>
+                <p>− القيمة الحالية · + القيمة المقترحة</p>
+                <pre dir="ltr" tabindex="0" id="changes"></pre>
+                <strong>الوجهة بعد التطبيق</strong>
+                <code dir="ltr" id="newDestination"></code>
+                <p>راجع الوجهة واربط مفتاحًا محليًا عند الحاجة ثم اختبر الاتصال قبل الترجمة.</p>
+                <div class="pair">
+                  <button class="primary" id="applyTransfer"></button>
+                  <button id="cancelTransfer">إلغاء</button>
+                </div>
+              </section>
+            </details>
+          </div>
+        </div>
+      </div>
+      <p id="status" role="status">جارٍ قراءة إعداداتك</p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

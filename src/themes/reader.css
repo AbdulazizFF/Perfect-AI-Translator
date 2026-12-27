@@ -1,0 +1,456 @@
+:host {
+  all: initial;
+}
+* {
+  box-sizing: border-box;
+}
+dialog {
+  background: var(--bg);
+  color: var(--ink);
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  overscroll-behavior: contain;
+  overflow: auto;
+  font:
+    16px/1.8 system-ui,
+    Arial,
+    sans-serif;
+}
+header {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  z-index: 2;
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 1040px;
+  margin: auto;
+  padding: 10px 4vw;
+  flex-wrap: wrap;
+}
+nav strong {
+  color: var(--accent);
+  margin-inline-end: auto;
+}
+button {
+  background: transparent;
+  color: var(--ink);
+  min-width: 38px;
+  min-height: 40px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+progress {
+  display: block;
+  height: 3px;
+  width: 100%;
+  border: none;
+  appearance: none;
+}
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+main {
+  max-width: 740px;
+  margin: auto;
+  padding: clamp(28px, 5vw, 72px) 24px 22vh;
+  overflow-wrap: anywhere;
+  font-size: var(--size, 20px);
+  line-height: 2;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  line-height: 1.45;
+  margin: 1.5em 0 0.55em;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+h1 {
+  font-size: 1.85em;
+  margin-top: 0.4em;
+}
+h2 {
+  font-size: 1.42em;
+}
+p {
+  margin: 0.35em 0 1.25em;
+}
+small {
+  display: block;
+  font:
+    14px/1.7 system-ui,
+    Arial,
+    sans-serif;
+  color: var(--muted);
+}
+.source {
+  font-size: 0.82em;
+  color: var(--muted);
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 1em;
+}
+
+figure {
+  margin: 1.6em 0;
+  text-align: center;
+}
+img,
+video {
+  max-width: 100%;
+  max-height: 72vh;
+  border-radius: 12px;
+  object-fit: contain;
+}
+figure button {
+  display: block;
+  margin: 8px auto;
+}
+dialog {
+  --ink: var(--foreground);
+  --muted: var(--original);
+  --line: var(--border);
+  --bg: var(--background);
+}
+header {
+  background: var(--toolbar);
+}
+main {
+  max-width: var(--maxWidth);
+  padding-inline: var(--padding);
+  font-size: var(--fontSize);
+}
+main section {
+  margin-block: var(--paragraphSpacing);
+}
+main p {
+  margin: 0;
+}
+main :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--heading);
+}
+main p[lang] {
+  color: var(--translation);
+}
+main [data-arabic],
+main :is(p, h1, h2, h3, h4, h5, h6)[lang|='ar'] {
+  font-family: var(--arabic), system-ui, sans-serif;
+}
+main ::selection {
+  background: var(--selection);
+}
+main a {
+  color: var(--link);
+}
+main strong {
+  margin: 0;
+  color: inherit;
+}
+main .source {
+  margin-block: 0.5em;
+}
+[data-mode='solo'] .source,
+[data-mode='hover'] section:not(:hover, :focus-within) .source {
+  display: none;
+}
+[data-mode='first'] section {
+  display: flex;
+  flex-direction: column-reverse;
+}
+@media (min-width: 760px) {
+  [data-mode='columns'] section:has(.source) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4em;
+    align-items: baseline;
+  }
+}
+figure :is(img, video) {
+  max-width: var(--mediaWidth);
+  border-radius: var(--mediaRadius);
+}
+figure img {
+  filter: brightness(var(--brightness));
+}
+aside {
+  position: fixed;
+  inset: 12px auto 12px 12px;
+  width: min(362px, 96vw);
+  z-index: 5;
+  background: var(--toolbar);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 0 16px 16px;
+  box-shadow: 0 18px 80px #0003;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font:
+    14px/1.7 system-ui,
+    Arial,
+    sans-serif;
+}
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--toolbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 17px;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 3px 15px;
+}
+.themes .auto {
+  grid-column: 1/-1;
+}
+.themes button:not(.auto) {
+  text-align: start;
+  padding: 10px 12px;
+}
+.themes code {
+  float: left;
+  font-size: 12px;
+}
+.themes span {
+  display: block;
+  font: 12px/1.5 Arial;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.themes button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+aside label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 10px 0;
+}
+aside details {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+}
+aside summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+aside select {
+  font: inherit;
+  max-width: 62%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 6px;
+  border-radius: 8px;
+}
+aside input {
+  accent-color: var(--accent);
+}
+aside input[type='range'],
+aside div > button:not(.themes button, .panel-head button) {
+  width: 100%;
+}
+aside input[type='color'] {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+aside details ~ button {
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  aside {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 78dvh;
+    border-radius: 20px 20px 0 0;
+  }
+  nav {
+    padding: 6px;
+    gap: 4px;
+  }
+  nav strong {
+    display: none;
+  }
+  nav button {
+    padding: 4px 7px;
+  }
+}
+main code,
+main pre {
+  font:
+    0.86em/1.75 ui-monospace,
+    Consolas,
+    monospace;
+  text-align: left;
+  unicode-bidi: isolate;
+  background: var(--codeBackground);
+}
+main :not(pre) > code {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--accent);
+  padding: 0.08em 0.32em;
+}
+.snippet {
+  margin-block: 1.5em;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--codeBackground);
+}
+.snippet > div {
+  display: flex;
+  direction: ltr;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--line);
+  font: 14px monospace;
+  color: var(--muted);
+  background: var(--toolbar);
+}
+.snippet button {
+  min-height: 30px;
+  font: 13px Tahoma;
+}
+main pre {
+  padding: 18px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+  color: var(--ink);
+  overflow-wrap: normal;
+}
+main pre code {
+  font: inherit;
+}
+.hljs-keyword,
+.hljs-literal,
+.hljs-attr {
+  color: var(--heading);
+  font-weight: bold;
+}
+.hljs-string,
+.hljs-number {
+  color: var(--accent);
+}
+.hljs-title,
+.hljs-built_in {
+  color: var(--link);
+}
+.hljs-comment {
+  color: var(--muted);
+  font-style: italic;
+}
+main blockquote,
+.quote {
+  border-inline-start: 4px solid var(--accent);
+  padding-inline-start: 1em;
+}
+.bullet {
+  display: list-item;
+  margin-inline-start: 1.3em;
+}
+main table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.9em;
+}
+main :is(th, td) {
+  border: 1px solid var(--line);
+  padding: 0.5em;
+}
+main th {
+  background: var(--toolbar);
+}
+@media (min-width: 900px) {
+  dialog:has(aside:not([hidden])) {
+    padding-left: 386px;
+  }
+}
+@media (max-width: 899px) {
+  aside {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 64dvh;
+    border-radius: 20px 20px 0 0;
+  }
+  dialog:has(aside:not([hidden])) main {
+    padding-bottom: 70dvh;
+  }
+}
+@media (min-width: 641px) and (max-width: 899px) {
+  .themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+aside select,
+aside input {
+  accent-color: var(--accent);
+}
+aside summary {
+  padding: 2px 0;
+}
+.themes button[aria-pressed='true']:not(.auto) span::before {
+  content: '✓  ';
+}
+main section:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+main td section,
+main th section {
+  margin: 0;
+}
+
+nav,
+aside,
+main small,
+.snippet button {
+  font-family: var(--ui-font);
+}
+main article p {
+  margin-block: var(--paragraphSpacing);
+}

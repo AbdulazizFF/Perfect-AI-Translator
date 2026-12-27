@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "connection": {
+    "endpoint": "https://opencode.ai/inference/go/openai/v1/chat/completions",
+    "model": "example-model",
+    "headers": [{ "name": "x-opencode-session", "source": "sessionId" }]
+  },
+  "user": { "profile": "balanced" },
+  "hosts": {}
+}

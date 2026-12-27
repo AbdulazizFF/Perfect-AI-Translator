@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Tokyo Night",
+  "type": "dark",
+  "colors": {
+    "reader.background": "#1a1b26",
+    "reader.foreground": "#a9b1d6",
+    "reader.heading": "#bb9af7",
+    "reader.translation": "#c0caf5",
+    "reader.original": "#919bbc",
+    "reader.link": "#7dcfff",
+    "reader.selection": "#344878",
+    "reader.accent": "#7aa2f7",
+    "reader.toolbar": "#16161e",
+    "reader.border": "#333850",
+    "reader.codeBackground": "#11121d"
+  }
+}

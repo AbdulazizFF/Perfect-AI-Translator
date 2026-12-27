@@ -1,0 +1,24 @@
+{
+  "$schema": "../src/themes/theme.schema.json",
+  "version": 1,
+  "name": "Midnight Reader",
+  "extends": "one-dark",
+  "colors": {
+    "reader.background": "#171923",
+    "reader.translation": "#f1f5f9",
+    "reader.heading": "#a5b4fc",
+    "reader.accent": "#818cf8"
+  },
+  "typography": {
+    "arabicFont": "IBM Plex Sans Arabic",
+    "latinFont": "Inter",
+    "fontSize": 21,
+    "lineHeight": 1.9,
+    "paragraphSpacing": 24
+  },
+  "layout": {
+    "maxWidth": 820,
+    "mediaRadius": 12,
+    "padding": 24
+  }
+}

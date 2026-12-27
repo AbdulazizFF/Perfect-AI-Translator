@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "user", "hosts"],
+  "properties": {
+    "version": { "const": 1 },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoint", "model"],
+      "properties": {
+        "headers": { "type": "array", "items": { "$ref": "#/$defs/header" } },
+        "adapter": { "enum": ["openai-chat", "claude-messages", "openai-responses"] },
+        "endpoint": { "type": "string", "pattern": "^https?://" },
+        "model": { "type": "string", "pattern": "^\\S(?:[^\\r\\n]*\\S)?$" }
+      }
+    },
+    "user": { "$ref": "#/$defs/preferences" },
+    "hosts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "terms": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/term" } },
+          "blocked": { "type": "boolean" },
+          "preferences": { "$ref": "#/$defs/preferences" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "source"],
+      "properties": {
+        "name": { "type": "string" },
+        "source": { "enum": ["secret", "public", "sessionId"] },
+        "enabled": { "type": "boolean" },
+        "override": { "type": "boolean" },
+        "prefix": { "type": "string" },
+        "value": { "type": "string" }
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target", "phrase", "translation"],
+      "properties": {
+        "source": { "type": "string" },
+        "target": { "type": "string" },
+        "phrase": { "$ref": "#/$defs/phrase" },
+        "translation": { "$ref": "#/$defs/phrase" }
+      }
+    },
+    "phrase": { "type": "string", "maxLength": 120, "pattern": "^\\S(?:[^\\r\\n]*\\S)?$" },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": { "type": "string", "minLength": 2 },
+        "profile": { "enum": ["economy", "balanced", "deep"] },
+        "instructions": { "type": "string", "maxLength": 400 },
+        "inputLimit": { "type": "integer", "minimum": 20, "maximum": 1900 },
+        "sourceLimit": { "type": "integer", "minimum": 20, "maximum": 1000 },
+        "contextLimit": { "type": "integer", "minimum": 0, "maximum": 900 },
+        "requestLimit": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "batchSize": { "type": "integer", "minimum": 1, "maximum": 4 }
+      }
+    }
+  }
+}

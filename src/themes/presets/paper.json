@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Paper",
+  "type": "light",
+  "colors": {
+    "reader.background": "#faf9f4",
+    "reader.foreground": "#243931",
+    "reader.heading": "#163b30",
+    "reader.translation": "#19382f",
+    "reader.original": "#576c63",
+    "reader.link": "#126752",
+    "reader.selection": "#cde8d8",
+    "reader.accent": "#13694d",
+    "reader.toolbar": "#fffffb",
+    "reader.border": "#dfe6de",
+    "reader.codeBackground": "#eef0e9"
+  }
+}

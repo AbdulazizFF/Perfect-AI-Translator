@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "connection": {
+    "endpoint": "https://opencode.ai/inference/go/openai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash",
+    "headers": [
+      {
+        "name": "x-opencode-session",
+        "source": "sessionId"
+      }
+    ],
+    "adapter": "openai-chat"
+  },
+  "user": {
+    "profile": "balanced",
+    "target": "ar",
+    "inputLimit": 1900,
+    "sourceLimit": 1000,
+    "contextLimit": 400,
+    "batchSize": 1,
+    "requestLimit": 30
+  },
+  "hosts": {}
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Gruvbox",
+  "type": "dark",
+  "colors": {
+    "reader.background": "#282828",
+    "reader.foreground": "#ebdbb2",
+    "reader.heading": "#fabd2f",
+    "reader.translation": "#fbf1c7",
+    "reader.original": "#bdae93",
+    "reader.link": "#83a598",
+    "reader.selection": "#665738",
+    "reader.accent": "#b8bb26",
+    "reader.toolbar": "#32302f",
+    "reader.border": "#504945",
+    "reader.codeBackground": "#1d2021"
+  }
+}

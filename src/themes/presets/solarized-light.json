@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Solarized Light",
+  "type": "light",
+  "colors": {
+    "reader.background": "#fdf6e3",
+    "reader.foreground": "#425c62",
+    "reader.heading": "#073642",
+    "reader.translation": "#344e54",
+    "reader.original": "#596e73",
+    "reader.link": "#11669c",
+    "reader.selection": "#f0dba9",
+    "reader.accent": "#216c61",
+    "reader.toolbar": "#f5ecd6",
+    "reader.border": "#ded4ba",
+    "reader.codeBackground": "#eee8d5"
+  }
+}

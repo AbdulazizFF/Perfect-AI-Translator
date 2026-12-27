@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "AMOLED",
+  "type": "dark",
+  "colors": {
+    "reader.background": "#000000",
+    "reader.foreground": "#d0d0d0",
+    "reader.heading": "#ffffff",
+    "reader.translation": "#e8e8e8",
+    "reader.original": "#a4a4a4",
+    "reader.link": "#82cfff",
+    "reader.selection": "#213d56",
+    "reader.accent": "#8adfc5",
+    "reader.toolbar": "#080808",
+    "reader.border": "#303030",
+    "reader.codeBackground": "#131313"
+  }
+}
