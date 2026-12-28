@@ -1119,7 +1119,7 @@ test('fast page preserves progress and waits for explicit approval at a configur
     await approve(popup)
     await expect(page.locator('[data-ai-translation]')).toHaveCount(12)
     await expect(popup.locator('#status')).toContainText('حد الصفحة')
-    await popup.click('#go', { force: true })
+    await popup.click('#direct', { force: true })
     await expect(popup.locator('#go')).toHaveText('متابعة بموافقة إضافية')
     await expect(popup.locator('#source')).toHaveText('The last paragraph')
     expect(requests).toHaveLength(1)
@@ -1629,6 +1629,26 @@ test('English interface and reader preserve Arabic target and original content',
     await expect(opts.locator('body')).not.toContainText('مفتاح الخدمة')
     await opts.selectOption('#uiLanguage', 'ar')
     await expect(opts.locator('html')).toHaveAttribute('dir', 'rtl')
+  } finally {
+    await close()
+  }
+})
+
+test('direct translation sends once without summary while preview stays local', async ({}, info) => {
+  const { popup, page, requests, close } = await launch(info)
+  try {
+    await popup.selectOption('#profile', 'deep')
+    await popup.selectOption('#scope', 'passage')
+    await popup.click('#go', { force: true })
+    await expect(popup.locator('#review')).toBeVisible()
+    await expect(popup.locator('#direct')).toBeHidden()
+    await popup.click('#cancel', { force: true })
+    expect(requests).toHaveLength(0)
+    await popup.click('#direct', { force: true })
+    await expect(page.locator('[data-ai-translation]')).toHaveText('ترجمة')
+    await expect(popup.locator('#review')).toBeHidden()
+    expect(requests).toHaveLength(1)
+    expect(requests[0]!.input).toContain('The port is blocked.')
   } finally {
     await close()
   }

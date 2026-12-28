@@ -12,13 +12,16 @@ import { call, field, run } from '../../src/platform/ui'
 import type { Connection, Preferences } from '../../src/core/config'
 import type { Plan } from '../../src/core/plan'
 
-const go = field('go'),
+const direct = field('direct'),
+  go = field('go'),
   target = field('target'),
   profile = field('profile')
 let blocked = false
 let affected: HistoryRow[] | undefined
 let revision: number, approval: string | undefined
 function reset() {
+  direct.hidden = field('directHint').hidden = false
+  go.classList.remove('primary')
   approval = undefined
   affected = undefined
   field('summarize').checked = false
@@ -157,7 +160,7 @@ run(async () => {
     field('siteName').textContent = host
     const render = (site: ReturnType<typeof siteState>) => {
       blocked = site.effective.blocked
-      go.disabled = blocked
+      direct.disabled = go.disabled = blocked
       field('profileSource').textContent = blocked
         ? t('حظر الموقع')
         : profile.value === site.effective.profile
@@ -194,7 +197,7 @@ run(async () => {
     })
   if (data.state) await history()
   if (data.preferences.blocked) {
-    go.disabled = true
+    direct.disabled = go.disabled = true
     field('status').textContent = t('الترجمة متوقفة لهذا الموقع')
   }
 })
@@ -310,10 +313,35 @@ document.addEventListener(
   true,
 )
 
-go.onclick = () =>
-  run(async () => {
+async function translate(id: string, summarize: boolean) {
+  field('force').checked = false
+  reset()
+  go.textContent = t('جارٍ الإرسال')
+  try {
+    active(id)
+    await call({ kind: 'confirm', id, summarize })
+    if (running === id && (retry.value || scope.value !== 'page')) {
+      active()
+      field('status').textContent = t('اكتملت الترجمة')
+    }
+    await history()
+  } catch (error) {
+    if (running === id) {
+      active()
+      throw error
+    }
+  } finally {
+    reset()
+  }
+}
+
+direct.onclick = () => start(true)
+go.onclick = () => start(false)
+function start(instant: boolean) {
+  return run(async () => {
     if (go.disabled) return
-    go.disabled =
+    direct.disabled =
+      go.disabled =
       field('force').disabled =
       field('fast').disabled =
       retry.disabled =
@@ -362,6 +390,10 @@ go.onclick = () =>
         })
         active()
         await call({ kind: 'view', only: view.value === 'only' })
+        // A new request budget and an optional summary always require explicit consent.
+        if (instant && !approvedOffset) return await translate(id, false)
+        direct.hidden = field('directHint').hidden = true
+        go.classList.add('primary')
         field('summaryConsent').hidden = !summaryInput
         field('summaryInput').textContent = summaryInput ?? ''
         field('style').textContent = sample.instructions ?? ''
@@ -414,31 +446,11 @@ go.onclick = () =>
         field('reviewTitle').focus()
         approval = id
       } else {
-        const id = approval
-        field('force').checked = false
-        const summarize = field('summarize').checked
-        reset()
-        go.textContent = t('جارٍ الإرسال')
-        try {
-          active(id)
-          await call({ kind: 'confirm', id, summarize })
-          if (running === id && (retry.value || scope.value !== 'page')) {
-            active()
-            field('status').textContent = t('اكتملت الترجمة')
-          }
-          await history()
-        } catch (error) {
-          if (running === id) {
-            active()
-            throw error
-          }
-        } finally {
-          reset()
-        }
+        await translate(approval, field('summarize').checked)
       }
     } finally {
       if (secured) await refresh()
-      go.disabled = blocked
+      direct.disabled = go.disabled = blocked
       field('force').disabled =
         field('fast').disabled =
         retry.disabled =
@@ -449,3 +461,4 @@ go.onclick = () =>
           false
     }
   })
+}
