@@ -75,7 +75,7 @@ export type ReaderCommand =
       id: string
       reading: Reading
     }
-  | { kind: 'skip' | 'flush' | 'check' | 'next' | 'stop'; id: string }
+  | { kind: 'skip' | 'check' | 'next' | 'stop'; id: string }
   | {
       kind: 'show'
       id: string

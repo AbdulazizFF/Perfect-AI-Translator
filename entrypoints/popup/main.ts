@@ -1,4 +1,4 @@
-import { t, translatedMessage } from '../../src/i18n/locale'
+import { locale, t, translatedMessage } from '../../src/i18n/locale'
 import '../../src/platform/font-picker'
 import { siteEditor } from '../../src/platform/site-ui'
 import type { siteState } from '../../src/core/config'
@@ -16,6 +16,15 @@ const direct = field('direct'),
   go = field('go'),
   target = field('target'),
   profile = field('profile')
+const names = new Intl.DisplayNames([locale()], { type: 'language' })
+function displayTarget() {
+  try {
+    field('targetName').textContent = names.of(target.value.trim()) ?? ''
+  } catch {
+    field('targetName').textContent = ''
+  }
+}
+target.addEventListener('input', displayTarget)
 let blocked = false
 let affected: HistoryRow[] | undefined
 let revision: number, approval: string | undefined
@@ -26,7 +35,7 @@ function reset() {
   affected = undefined
   field('summarize').checked = false
   field('review').hidden = field('cancel').hidden = true
-  go.textContent = t('معاينة النص قبل الإرسال')
+  go.textContent = t('معاينة')
 }
 const language = field('language'),
   scope = field('scope'),
@@ -43,10 +52,17 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     message.kind === 'progress' &&
     message.id === running
   ) {
+    if (!field('forceRow').hidden) memoryBadge(message.cached, message.completed)
     field('status').textContent = translatedMessage(message.message)
     if (!message.running) active()
   }
 })
+function memoryBadge(cached = 0, completed = 0) {
+  field('memoryBadge').textContent =
+    completed || cached
+      ? t('من الذاكرة ') + cached + ' · ' + t('من النموذج ') + Math.max(0, completed - cached)
+      : t('الذاكرة مفعّلة')
+}
 let secured = false
 const refresh = vaultControls((state) => {
   field('vault').hidden = !secured || state === 'local'
@@ -72,6 +88,7 @@ run(async () => {
       await call({ kind: 'direction', smart: field('smartDirection').checked })
     })
   const data = await call<{
+    origin?: string
     memory: boolean
     state?: {
       cached?: number
@@ -94,7 +111,7 @@ run(async () => {
     connection?: Connection
     preferences: Preferences & { blocked: boolean }
   }>({ kind: 'open' })
-  field('undo').hidden = !data.state && (!data.connection || !!data.needsApproval)
+  field('undo').hidden = !data.state && !data.connection
   if (data.needsApproval || !data.connection) {
     field('welcome').hidden = false
     const settings = field('settings')
@@ -114,6 +131,33 @@ run(async () => {
     await refresh()
   }
   field('forceRow').hidden = !data.memory
+  if (data.memory) memoryBadge(data.state?.cached, data.state?.completed)
+  else field('memoryBadge').textContent = t('الذاكرة متوقفة')
+  if (data.origin && data.memory) {
+    const origin = new URL(data.origin)
+    const origins = [origin.protocol + '//' + origin.hostname + '/*']
+    const key = 'revisit:' + data.origin
+    const toggle = field('revisit')
+    toggle.checked =
+      (await chrome.storage.local.get(key))[key] === true &&
+      (await chrome.permissions.contains({ origins }))
+    field('revisitRow').hidden = field('revisitInfo').hidden = false
+    toggle.onchange = () =>
+      run(async () => {
+        const enable = toggle.checked
+        toggle.disabled = true
+        try {
+          if (enable && !(await chrome.permissions.request({ origins }))) throw Error()
+          if (enable) await chrome.storage.local.set({ [key]: true })
+          else await chrome.storage.local.remove(key)
+        } catch {
+          toggle.checked = !enable
+          field('status').textContent = t('تعذّر تغيير الاستعادة. راجع إذن الموقع.')
+        } finally {
+          toggle.disabled = false
+        }
+      })
+  }
   field('panel').hidden = false
   field('extras').hidden = field('reader').hidden = false
   target.value = data.preferences.target
@@ -148,8 +192,10 @@ run(async () => {
         t(' محاولة · رموز الإدخال ') +
         (data.state.tokens ?? t('غير مقاسة'))
   }
+  displayTarget()
+  field('siteTools').hidden = !data.host || !data.site
   field('url').textContent = data.connection.endpoint
-  field('model').textContent = data.connection.model
+  field('model').textContent = field('model').title = data.connection.model
   field('fastRow').hidden = scope.value !== 'page'
   field('fast').checked =
     data.state?.reading?.fast ??
@@ -222,6 +268,7 @@ async function history() {
       retry.value = group[0]!.key
       language.value = group[0]!.language
       target.value = group[0]!.target
+      displayTarget()
       go.click()
     }
     field('matches').append(button)
@@ -244,6 +291,7 @@ async function history() {
       profile.value = row.profile
       if (!blocked) field('profileSource').textContent = t('اختيار الفقرة')
       target.value = row.target
+      displayTarget()
       go.textContent = t('معاينة الفقرة وحدها')
     }
   }
@@ -315,10 +363,12 @@ document.addEventListener(
 
 async function translate(id: string, summarize: boolean) {
   field('force').checked = false
+  field('undo').hidden = false
   reset()
   go.textContent = t('جارٍ الإرسال')
   try {
     active(id)
+    field('status').textContent = t('جارٍ الترجمة')
     await call({ kind: 'confirm', id, summarize })
     if (running === id && (retry.value || scope.value !== 'page')) {
       active()

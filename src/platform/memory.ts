@@ -27,7 +27,7 @@ function valid(p: Policy) {
 }
 export async function policy(): Promise<Policy> {
   const { memory } = await chrome.storage.local.get('memory')
-  return valid(memory as Policy) ? (memory as Policy) : { enabled: false, days: 30 }
+  return valid(memory as Policy) ? (memory as Policy) : { enabled: memory === undefined, days: 30 }
 }
 function result<T>(request: IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {

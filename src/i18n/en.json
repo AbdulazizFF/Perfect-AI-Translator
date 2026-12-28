@@ -1,4 +1,5 @@
 {
+  "جارٍ الترجمة": "Translating…",
   "ترجمة الآن": "Translate now",
   "الترجمة الفورية ترسل النص والقرائن إلى المزوّد وقد تكلّفك رسومًا.": "Instant translation sends text and context to your provider and may incur charges.",
   "إعدادات Perfect AI Translator": "Perfect AI Translator Settings",
@@ -133,11 +134,10 @@
   "أول فقرة": "First paragraph",
   "التحديد": "Selection",
   "العرض": "Display",
-  "الأصل والترجمة": "Original and translation",
+  "الأصل والترجمة": "Bilingual",
   "الترجمة فقط": "Translation only",
   "اتجاه RTL ذكي لكل فقرة بعد الترجمة": "Smart RTL per paragraph after translation",
   "إعادة الترجمة من النموذج وتحديث الذاكرة": "Translate again with the model and update memory",
-  "ترجمة سريعة وعرض الصفحة دفعة واحدة": "Fast translation · display the page all at once",
   "السياق": "Context",
   "ما الذي سيُرسل؟": "What will be sent?",
   "القرائن": "Context clues",
@@ -433,5 +433,17 @@
   "استيراد وتصدير الثيمات ↗": "Import and export themes ↗",
   "لغة الواجهة": "Interface language",
   "لغة المتصفح": "Browser language",
-  "بانتظار عنوان الطلب": "Waiting for endpoint"
+  "بانتظار عنوان الطلب": "Waiting for endpoint",
+  "معاينة": "Preview",
+  "اللغة والخطوط": "Language & fonts",
+  "إعدادات الموقع والقاموس": "Site settings & glossary",
+  "خيارات الترجمة": "Translation options",
+  "استعادة المحفوظ تلقائيًا لهذا الموقع": "Auto-restore saved translations on this site",
+  "يتطلب إذن قراءة الموقع. يسري على الصفحات التي تترجمها بعد التفعيل، دون طلبات جديدة.": "Requires site access. Applies to pages translated after enabling. No new requests.",
+  "تعذّر تغيير الاستعادة. راجع إذن الموقع.": "Could not update restore settings. Check site access.",
+  "من النموذج": "From model",
+  "الذاكرة مفعّلة": "Memory on",
+  "الذاكرة متوقفة": "Memory off",
+  "ترجمة سريعة بدفعات متتابعة": "Fast translation in batches",
+  "يُرسل النص والسياق إلى المزوّد وقد تُطبّق رسوم.": "Text and context go to your provider. Fees may apply."
 }

@@ -291,13 +291,9 @@ export default defineContentScript({
       () => fonts,
     )
     let timer: ReturnType<typeof setTimeout> | undefined
-    // Keep the page layout untouched until all reviewed batches are ready.
-    const pending = new Map<HTMLElement, () => (() => void) | undefined>()
     let article: HTMLElement | undefined
     let watchingPage = false
     function stop() {
-      for (const element of pending.keys()) seen.delete(element)
-      pending.clear()
       watchingPage = false
       if (!outputs.size) observer.disconnect()
       removeEventListener('scroll', schedule, true)
@@ -561,7 +557,7 @@ export default defineContentScript({
           options.reading.source === command.reading.source &&
           options.reading.scope === 'page'
         ) {
-          // Keep rendered results, never skip a staged batch lost to worker shutdown.
+          // Keep rendered results when continuing after a request limit.
           seen = new WeakMap()
         } else restore()
         url = location.href
@@ -579,13 +575,6 @@ export default defineContentScript({
       } else if (command.kind === 'stop') {
         stop()
         respond(true)
-      } else if (command.kind === 'flush') {
-        // Read and validate all geometry before mutating the DOM to avoid layout thrashing.
-        const renders = Array.from(pending.values(), (prepare) => prepare())
-        for (const render of renders) render?.()
-        pending.clear()
-        layer.update()
-        respond(renders.some(Boolean))
       } else if (command.kind === 'next') {
         selected = scan(options, seen, outputs, retry, article)
         respond(selected[0] ? { ...selected[0].segment, article: !!article } : null)
@@ -600,20 +589,12 @@ export default defineContentScript({
           outputs.get(retry)?.output.remove()
           unwrap(retry)
         }
-        selected.forEach((candidate, index) => {
-          const translation = command.translations[index]!
-          if (!options.reading.fast) return show(candidate, translation, command)
-          seen.set(candidate.element, candidate.segment.text)
-          pending.set(candidate.element, () => {
-            if (!valid(candidate)) {
-              seen.delete(candidate.element)
-              return
-            }
-            const style = layout(candidate.element)
-            return () => show(candidate, translation, command, style)
-          })
-        })
-        if (!options.reading.fast) layer.update()
+        // Measure the validated batch before writing to avoid repeated layout.
+        const styles = selected.map(({ element }) => layout(element))
+        selected.forEach((candidate, index) =>
+          show(candidate, command.translations[index]!, command, styles[index]),
+        )
+        layer.update()
         selected = []
         retry = undefined
         respond(true)

@@ -259,18 +259,22 @@ async function translate(job: Job, segment: Segment) {
   })
   if (!shown) throw changed
   job.controller.signal.throwIfAborted()
-  if (!job.reading.fast && !job.completed) await recordResult()
+  if (!job.completed) await recordResult()
   if (cached) job.cached += translations.length
   job.completed += translations.length
-  if (job.reading.scope === 'page' && !job.controller.signal.aborted)
-    progress(job, 'اكتملت ' + job.completed + ' · جارٍ الترجمة')
+  if (!job.controller.signal.aborted) progress(job, 'اكتملت ' + job.completed + ' · جارٍ الترجمة')
 }
 
 function progress(job: Job, message: string) {
-  if (job.memory)
-    message += ' · من الذاكرة ' + job.cached + ' · من النموذج ' + (job.completed - job.cached)
   void chrome.runtime
-    .sendMessage({ kind: 'progress', id: job.id, message, running: jobs.get(job.tabId) === job })
+    .sendMessage({
+      kind: 'progress',
+      id: job.id,
+      message,
+      cached: job.cached,
+      completed: job.completed,
+      running: jobs.get(job.tabId) === job,
+    })
     .catch(() => {})
 }
 
@@ -318,10 +322,6 @@ async function pump(job: Job, first?: Segment) {
         current = undefined
       }
     } while (job.dirty && !job.controller.signal.aborted)
-    if (job.reading.fast && !job.controller.signal.aborted) {
-      const shown = await reader(job.tabId, job.documentId, { kind: 'flush', id: job.id })
-      if (shown) await recordResult()
-    }
     if (job.cacheOnly && jobs.get(job.tabId) === job) {
       await chrome.storage.session.set({
         ['memoryHits:' + job.tabId]: {
@@ -338,8 +338,6 @@ async function pump(job: Job, first?: Segment) {
       progress(job, 'اكتملت الترجمة · ' + job.completed + ' · بانتظار نص جديد')
   } catch (error) {
     if (!job.controller.signal.aborted) {
-      if (job.reading.fast)
-        await reader(job.tabId, job.documentId, { kind: 'flush', id: job.id }).catch(() => {})
       if (jobs.get(job.tabId) !== job) return
       stop(job.tabId)
       const message = error instanceof Problem ? error.message : unknownOutcome
@@ -404,6 +402,12 @@ async function open() {
   const { active, revision, needsApproval } = await snapshot()
   const page = await activePage().catch(() => null)
   return {
+    origin:
+      page &&
+      !page.incognito &&
+      (/^https:/.test(page.url) || ['127.0.0.1', 'localhost', '[::1]'].includes(page.host))
+        ? new URL(page.url).origin
+        : undefined,
     memory: !!page && !page.incognito && (await policy()).enabled,
     state: page && (await state(page.tabId)),
     revision,
@@ -840,6 +844,13 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
             only,
           }
           await chrome.storage.session.set({ [resumeKey(tabId)]: resume })
+          // Persist only on opted-in sites. The URL is represented by its keyed page ID.
+          if (await revisitEnabled(url)) {
+            const key = await job.memory.identify(['revisit-v1'])
+            await job.memory
+              .write(key, [JSON.stringify(resume)], job.controller.signal)
+              .catch(() => {})
+          }
         }
       }
     } catch (error) {
@@ -852,9 +863,38 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
   throw denied
 }
 
+async function revisitEnabled(url: string) {
+  const key = 'revisit:' + new URL(url).origin
+  return (await chrome.storage.local.get(key))[key] === true
+}
+
+async function previousVisit(tabId: number) {
+  const tab = await chrome.tabs.get(tabId)
+  if (
+    !tab.active ||
+    tab.incognito ||
+    !tab.url ||
+    !/^https?:/.test(tab.url) ||
+    !(await revisitEnabled(tab.url)) ||
+    !(await policy()).enabled
+  )
+    return
+  const { active, revision } = await snapshot()
+  const connection = active.connection
+  if (!connection || resolve(active, new URL(tab.url).hostname).blocked) return
+  const memory = await memoryFor(tab.url, connection.binding ? vault.memoryKey() : undefined)
+  if (!memory) return
+  const row = await memory.read(await memory.identify(['revisit-v1']))
+  if (!row?.[0]) return
+  const saved: Replay = JSON.parse(row[0])
+  if (saved.page !== memory.page || saved.revision !== revision) return
+  return { ...saved, tabId }
+}
+
 async function restoreMemory(tabId: number) {
   const key = resumeKey(tabId)
-  const saved = (await chrome.storage.session.get(key))[key] as Replay | undefined
+  let saved = (await chrome.storage.session.get(key))[key] as Replay | undefined
+  if (!saved) saved = await previousVisit(tabId)
   if (!saved || jobs.has(tabId) || previews.has(tabId) || restoring.has(tabId)) return
   restoring.set(tabId, saved)
   try {
@@ -886,7 +926,14 @@ export default defineBackground(() => {
   chrome.alarms.onAlarm.addListener((a) => {
     if (a.name === alarm) cleanup()
   })
+  // An inactive tab cannot be inspected through activePage. Retry once on activation.
+  const waiting = new Set<number>()
+  const restore = (id: number) => void trusted.then(() => restoreMemory(id)).catch(() => {})
+  chrome.tabs.onActivated.addListener(({ tabId }) => {
+    if (waiting.delete(tabId)) restore(tabId)
+  })
   chrome.tabs.onRemoved.addListener((tabId) => {
+    waiting.delete(tabId)
     stop(tabId)
     void chrome.storage.session.remove([
       'readerTab:' + tabId,
@@ -894,9 +941,16 @@ export default defineBackground(() => {
       'memoryHits:' + tabId,
     ])
   })
-  chrome.tabs.onUpdated.addListener((tabId, change) => {
-    if (change.status === 'complete') void trusted.then(() => restoreMemory(tabId)).catch(() => {})
-    if (change.status === 'loading' || change.url) stop(tabId)
+  chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+    if (change.status === 'complete' && !tab.incognito) {
+      if (tab.active) restore(tabId)
+      else if (tab.url) waiting.add(tabId)
+    }
+    if (change.status === 'loading' || change.url) {
+      waiting.delete(tabId)
+      stop(tabId)
+      if (change.url) void chrome.storage.session.remove(resumeKey(tabId))
+    }
   })
   chrome.permissions.onRemoved.addListener(stopAll)
   chrome.storage.onChanged.addListener((changes, area) => {

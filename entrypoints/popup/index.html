@@ -13,7 +13,7 @@
               <path
                 d="M3 5h11M8.5 3v2m3 0C11 10 8 14 3 16m2-8c1 3 3 5 6 7m1 6 4.5-12H18l4 12m-8.5-4h7"
               /></svg></span
-          >ترجمة الصفحة
+          ><bdi>Perfect AI Translator</bdi>
         </h1>
         <button id="settings" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -21,9 +21,6 @@
           >الإعدادات
         </button>
       </header>
-      <label class="interface-language">لغة الواجهة<select id="uiLanguage">
-        <option value="auto">لغة المتصفح</option><option value="ar">العربية</option><option value="en">English</option>
-      </select></label>
       <div id="welcome" hidden>
         <svg class="art" viewBox="0 0 240 112" aria-hidden="true">
           <path class="track" d="M14 74Q-1 26 72 43T215 63Q240 28 193 25" />
@@ -51,8 +48,11 @@
             >لغة المصدر<input id="language" dir="auto" list="languages" placeholder="كشف تلقائي"
           /></label>
           <label
-            >لغة الترجمة<input id="target" dir="ltr" list="languages" placeholder="ar"
-          /></label>
+            >لغة الترجمة<input id="target" dir="ltr" list="languages" placeholder="ar" /><span
+              id="targetName"
+              aria-hidden="true"
+            ></span
+          ></label>
           <datalist id="languages">
             <option value="ar">العربية</option>
             <option value="en">الإنجليزية</option>
@@ -60,6 +60,8 @@
             <option value="ja">اليابانية</option>
             <option value="es">الإسبانية</option>
           </datalist>
+        </div>
+        <div class="pair mode">
           <label
             >النطاق<select id="scope">
               <option value="page">الصفحة</option>
@@ -74,33 +76,8 @@
             </select></label
           >
         </div>
-        <label><input type="checkbox" id="smartDirection" /> اتجاه RTL ذكي لكل فقرة بعد الترجمة</label>
-        <label id="forceRow" hidden><input type="checkbox" id="force" /> إعادة الترجمة من النموذج وتحديث الذاكرة</label>
-        <label id="fastRow"
-          ><input type="checkbox" id="fast" /> ترجمة سريعة وعرض الصفحة دفعة واحدة</label
-        >
-        <div class="pair">
-          <div>
-            <label for="profile">السياق <span id="profileSource"></span></label>
-            <select id="profile">
-              <option value="balanced">متوازن</option>
-              <option value="economy">اقتصادي</option>
-              <option value="deep">موسّع</option>
-            </select>
-          </div>
-          <div>
-            <label for="theme">المظهر</label
-            ><select id="theme">
-              <option value="auto">مظهر النظام</option>
-              <option value="light">فاتح</option>
-              <option value="dark">داكن</option>
-            </select>
-          </div>
-        </div>
-
         <div class="destination">
-          <div><bdi dir="ltr" id="model"></bdi><span id="auth">بدون مفتاح</span></div>
-          <code id="url" dir="ltr"></code>
+          <div><bdi dir="ltr" id="model"></bdi><span id="memoryBadge"></span></div>
           <section id="vault" hidden>
             <strong id="vaultState"></strong>
             <div id="passphrase">
@@ -111,7 +88,10 @@
                 القفل اليدوي</label
               >
               <button id="localize" hidden>حفظ على هذا الجهاز بدون كلمة مرور</button>
-              <small id="localHint" hidden>أدخل عبارة المرور الحالية مرة أخيرة. سيتمكن من يستخدم ملف المتصفح هذا من استخدام المفتاح.</small>
+              <small id="localHint" hidden
+                >أدخل عبارة المرور الحالية مرة أخيرة. سيتمكن من يستخدم ملف المتصفح هذا من استخدام
+                المفتاح.</small
+              >
               <button id="unlock" hidden>فتح مؤقت</button>
             </div>
             <button id="lock" hidden>قفل الخزنة</button>
@@ -133,11 +113,11 @@
           <p id="terms" dir="auto"></p>
           <span id="extent"></span><br />التكلفة غير معروفة
         </section>
-        <div class="actions">
+        <div class="actions translateActions">
           <button id="direct" class="primary">ترجمة الآن</button>
-          <button id="go">معاينة النص قبل الإرسال</button>
+          <button id="go" title="معاينة النص قبل الإرسال">معاينة</button>
         </div>
-        <small id="directHint">الترجمة الفورية ترسل النص والقرائن إلى المزوّد وقد تكلّفك رسومًا.</small>
+        <small id="directHint">يُرسل النص والسياق إلى المزوّد وقد تُطبّق رسوم.</small>
         <button id="cancel" hidden>إغلاق المعاينة</button>
       </div>
       <div class="progress">
@@ -156,33 +136,47 @@
           >استعادة الأصل
         </button>
       </div>
-      <small id="usage" hidden></small>
       <div id="extras" hidden>
-        <details id="fonts">
-          <summary>الخط الافتراضي لكل لغة</summary>
-
-          <label id="fontLabel" for="languageFont">الخط الافتراضي</label>
-          <select id="languageFont"></select>
-          <p id="fontSample" dir="auto"></p>
-          <button id="listFonts" type="button">عرض الخطوط المثبّتة في المتصفح</button>
-          <small>إذن الخطوط اختياري لقراءة الأسماء فقط. لن نغيّر إعدادات المتصفح.</small>
-          <details><summary>كتابة اسم خط مثبّت</summary>
-          <input id="fontName" aria-label="اسم الخط" dir="auto" placeholder="Noto Naskh Arabic" maxlength="120"/>
-          <button id="saveFont" type="button">حفظ الخط</button></details>
-          <small role="status" id="fontStatus"></small>
-        </details>
-        <details hidden id="site">
-          <summary>إعدادات الموقع · <bdi dir="ltr" id="siteName"></bdi></summary>
+        <details id="preferences">
+          <summary>خيارات الترجمة</summary>
           <label
-            >نمط الموقع<select id="siteProfile">
-              <option value="">الرجوع إلى تفضيل المستخدم أو الافتراضي</option>
-              <option value="balanced">متوازن</option>
-              <option value="economy">اقتصادي</option>
-              <option value="deep">موسّع</option>
-            </select></label
+            ><input type="checkbox" id="smartDirection" /> اتجاه RTL ذكي لكل فقرة بعد الترجمة</label
           >
-          <button id="saveSite">حفظ نمط الموقع</button>
-          <button id="blockSite">حظر الموقع الآن</button>
+          <label id="forceRow" hidden
+            ><input type="checkbox" id="force" /> إعادة الترجمة من النموذج وتحديث الذاكرة</label
+          >
+          <label id="fastRow"><input type="checkbox" id="fast" /> ترجمة سريعة بدفعات متتابعة</label>
+          <div class="pair">
+            <div>
+              <label for="profile">السياق <span id="profileSource"></span></label>
+              <select id="profile">
+                <option value="balanced">متوازن</option>
+                <option value="economy">اقتصادي</option>
+                <option value="deep">موسّع</option>
+              </select>
+            </div>
+            <div>
+              <label for="theme">المظهر</label
+              ><select id="theme">
+                <option value="auto">مظهر النظام</option>
+                <option value="light">فاتح</option>
+                <option value="dark">داكن</option>
+              </select>
+            </div>
+          </div>
+
+          <label id="revisitRow" hidden
+            ><input type="checkbox" id="revisit" /> استعادة المحفوظ تلقائيًا لهذا الموقع</label
+          >
+          <small id="revisitInfo" hidden
+            >يتطلب إذن قراءة الموقع. يسري على الصفحات التي تترجمها بعد التفعيل، دون طلبات
+            جديدة.</small
+          >
+          <div class="endpointInfo">
+            <span id="auth">بدون مفتاح</span>
+            <code id="url" dir="ltr"></code>
+            <small id="usage" hidden></small>
+          </div>
         </details>
         <details id="history" hidden>
           <summary>لماذا هذه الترجمة؟</summary>
@@ -196,28 +190,75 @@
             >توقف المعاينة ترجمة الصفحة. غيّر السياق أعلاه وراجع القرائن الجديدة قبل الإرسال.</small
           >
         </details>
-        <details id="glossary" hidden>
-          <summary>قاموس الموقع · <bdi dir="ltr" id="termHost"></bdi></summary>
-          <small>اختر فقرة أعلاه لتعبئة اللغتين. الحفظ يوقف الترجمة ولا يرسل نصًا.</small>
-          <label>تعديل أو حذف<select id="termList"></select></label>
-          <div class="pair">
-            <label>من<input required dir="ltr" list="languages" id="termSource" /></label>
-            <label>إلى<input required dir="ltr" list="languages" id="termTarget" /></label>
-          </div>
-          <label
-            >المصطلح بحروفه الأصلية<input required dir="auto" maxlength="120" id="phrase"
-          /></label>
-          <label>المقابل<input required dir="auto" maxlength="120" id="translation" /></label>
-          <div class="pair">
-            <button id="saveTerm">حفظ المصطلح</button>
-            <button id="deleteTerm" disabled>حذف المصطلح</button>
-          </div>
+        <details id="siteTools">
+          <summary>إعدادات الموقع والقاموس</summary>
+          <details hidden id="site">
+            <summary>إعدادات الموقع · <bdi dir="ltr" id="siteName"></bdi></summary>
+            <label
+              >نمط الموقع<select id="siteProfile">
+                <option value="">الرجوع إلى تفضيل المستخدم أو الافتراضي</option>
+                <option value="balanced">متوازن</option>
+                <option value="economy">اقتصادي</option>
+                <option value="deep">موسّع</option>
+              </select></label
+            >
+            <button id="saveSite">حفظ نمط الموقع</button>
+            <button id="blockSite">حظر الموقع الآن</button>
+          </details>
+          <details id="glossary" hidden>
+            <summary>قاموس الموقع · <bdi dir="ltr" id="termHost"></bdi></summary>
+            <small>اختر فقرة أعلاه لتعبئة اللغتين. الحفظ يوقف الترجمة ولا يرسل نصًا.</small>
+            <label>تعديل أو حذف<select id="termList"></select></label>
+            <div class="pair">
+              <label>من<input required dir="ltr" list="languages" id="termSource" /></label>
+              <label>إلى<input required dir="ltr" list="languages" id="termTarget" /></label>
+            </div>
+            <label
+              >المصطلح بحروفه الأصلية<input required dir="auto" maxlength="120" id="phrase"
+            /></label>
+            <label>المقابل<input required dir="auto" maxlength="120" id="translation" /></label>
+            <div class="pair">
+              <button id="saveTerm">حفظ المصطلح</button>
+              <button id="deleteTerm" disabled>حذف المصطلح</button>
+            </div>
+          </details>
         </details>
         <section id="affected" hidden>
           <strong>فقرات تغيّر قاموسها</strong>
           <div id="matches"></div>
         </section>
       </div>
+      <details id="interface">
+        <summary>اللغة والخطوط</summary>
+        <label class="interface-language"
+          >لغة الواجهة<select id="uiLanguage">
+            <option value="auto">لغة المتصفح</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select></label
+        >
+        <details id="fonts">
+          <summary>الخط الافتراضي لكل لغة</summary>
+
+          <label id="fontLabel" for="languageFont">الخط الافتراضي</label>
+          <select id="languageFont"></select>
+          <p id="fontSample" dir="auto"></p>
+          <button id="listFonts" type="button">عرض الخطوط المثبّتة في المتصفح</button>
+          <small>إذن الخطوط اختياري لقراءة الأسماء فقط. لن نغيّر إعدادات المتصفح.</small>
+          <details>
+            <summary>كتابة اسم خط مثبّت</summary>
+            <input
+              id="fontName"
+              aria-label="اسم الخط"
+              dir="auto"
+              placeholder="Noto Naskh Arabic"
+              maxlength="120"
+            />
+            <button id="saveFont" type="button">حفظ الخط</button>
+          </details>
+          <small role="status" id="fontStatus"></small>
+        </details>
+      </details>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

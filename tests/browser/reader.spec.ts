@@ -82,6 +82,12 @@ async function launch(info: TestInfo) {
     },
   }
 }
+async function expand(popup: Page, id: string) {
+  const section = popup.locator('#' + id)
+  if (!(await section.evaluate((el) => (el as HTMLDetailsElement).open)))
+    await section.locator(':scope > summary').click()
+}
+
 async function approve(popup: Page) {
   await popup.click('#go', { force: true })
   await expect(popup.locator('#review')).toBeVisible()
@@ -93,6 +99,7 @@ test('selection, manual language and local usage by profile', async ({}, info) =
   try {
     await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('a')!))
     await popup.selectOption('#scope', 'selection')
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'economy')
     await popup.fill('#language', 'fr')
     await popup.fill('#target', 'pt-BR')
@@ -107,6 +114,7 @@ test('selection, manual language and local usage by profile', async ({}, info) =
     ])
     await popup.click('#undo', { force: true })
     await popup.selectOption('#scope', 'passage')
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'balanced')
     setResponse((res) => res.end(JSON.stringify({ choices: [{ message: { content: 'بديل' } }] })))
     await approve(popup)
@@ -137,7 +145,7 @@ test('selection, manual language and local usage by profile', async ({}, info) =
 test('full text, new blocks, repeated scrolling, keyboard view/theme, stop and restore', async ({}, info) => {
   const { popup, page, worker, requests, close } = await launch(info)
   try {
-    const text = 'Long sentence. '.repeat(46) + 'End.'
+    const text = Array.from({ length: 46 }, (_, i) => 'Sentence no ' + i + '. ').join('') + 'End.'
     await page.evaluate((text) => {
       const section = document.createElement('div')
       section.style.marginTop = '1800px'
@@ -167,6 +175,7 @@ test('full text, new blocks, repeated scrolling, keyboard view/theme, stop and r
     await expect(page.locator('p').first()).toBeHidden()
     await popup.locator('#view').press('Home')
     await expect(page.locator('p').first()).toBeVisible()
+    await expand(popup, 'preferences')
     await popup.locator('#theme').press('End')
     await expect(popup.locator('#theme')).toBeFocused()
     await expect(popup.locator('html')).toHaveCSS('color-scheme', 'dark')
@@ -221,7 +230,13 @@ test('stale response, explicit retry and stop during work', async ({}, info) => 
 test('document budget includes refused requests and survives profile changes', async ({}, info) => {
   const { popup, page, requests, setResponse, close } = await launch(info)
   try {
-    await page.evaluate(() => (document.body.innerHTML = '<p>The source</p>'.repeat(31)))
+    await page.evaluate(
+      () =>
+        (document.body.innerHTML = Array.from(
+          { length: 31 },
+          (_, i) => '<p>The source ' + i + '</p>',
+        ).join('')),
+    )
     setResponse((res) => {
       if (requests.length === 30) res.writeHead(429, { 'Retry-After': '0' }).end()
       else res.end(JSON.stringify({ choices: [{ message: { content: 'ترجمة' } }] }))
@@ -229,6 +244,7 @@ test('document budget includes refused requests and survives profile changes', a
     await approve(popup)
     await expect(popup.locator('#status')).toContainText('حد الصفحة')
     await expect(page.locator('[data-ai-translation]')).toHaveCount(29)
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'economy')
     await approve(popup)
     await expect(popup.locator('#status')).toContainText('حد الصفحة')
@@ -368,6 +384,7 @@ test('inspect the exact sent clues then retry just the chosen paragraph', async 
     await expect(popup.locator('#previous')).toHaveText(
       'The port is blocked.\nالقرائن المرسلة\nNetwork\nThe second.\nThe third.',
     )
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'deep')
     await popup.click('#go', { force: true })
     await expect(popup.locator('#context')).toContainText('The fourth.')
@@ -382,6 +399,7 @@ test('inspect the exact sent clues then retry just the chosen paragraph', async 
     )
     await expect(outputs).toHaveCount(5)
     await popup.selectOption('#retry', { index: 2 })
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'economy')
     await approve(popup)
     await expect(popup.locator('#status')).toContainText('حد الصفحة')
@@ -447,6 +465,7 @@ test('summary uses separate consent, capped visible input and the same ledger', 
           '<span hidden>PRIVATE</span></p>'),
     )
     await popup.selectOption('#scope', 'passage')
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'deep')
     await approve(popup)
     await expect(popup.locator('#go')).toBeEnabled()
@@ -489,6 +508,7 @@ test('site glossary previews only affected rows, keeps budget and isolates langu
     await expect(outputs).toHaveCount(3)
     await outputs.first().click()
     await popup.reload()
+    await expand(popup, 'siteTools')
     await popup.click('#glossary summary', { force: true })
     await expect(popup.locator('#termSource')).toHaveValue('en')
     await popup.fill('#phrase', 'port')
@@ -535,6 +555,7 @@ test('site glossary previews only affected rows, keeps budget and isolates langu
     await popup.reload()
     await approve(popup)
     await expect(outputs).toHaveText('المنفذ')
+    await expand(popup, 'siteTools')
     await popup.click('#glossary summary', { force: true })
     await popup.selectOption('#termList', '0')
     await popup.fill('#translation', 'منفذ')
@@ -560,12 +581,14 @@ test('site profile, block during a request and reopen without a tab bypass', asy
   try {
     await popup.reload()
     await expect(popup.locator('#profileSource')).toContainText('الافتراضي')
+    await expand(popup, 'siteTools')
     await popup.click('#site summary', { force: true })
     await popup.selectOption('#siteProfile', 'economy')
     await popup.click('#saveSite', { force: true })
     await expect(popup.locator('#profileSource')).toContainText('الموقع')
     await popup.reload()
     await expect(popup.locator('#profile')).toHaveValue('economy')
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'deep')
     await expect(popup.locator('#profileSource')).toContainText('التبويب')
     let held: ServerResponse
@@ -574,6 +597,7 @@ test('site profile, block during a request and reopen without a tab bypass', asy
     })
     await approve(popup)
     await expect.poll(() => requests.length).toBe(1)
+    await expand(popup, 'siteTools')
     await popup.click('#site summary', { force: true })
     await popup.click('#blockSite', { force: true })
     await expect(popup.locator('#status')).toContainText('متوقفة')
@@ -584,6 +608,7 @@ test('site profile, block during a request and reopen without a tab bypass', asy
     await page.reload()
     await popup.reload()
     await expect(popup.locator('#go')).toBeDisabled()
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'balanced')
     await expect(popup.locator('#go')).toBeDisabled()
     const result = await popup.evaluate(async () =>
@@ -602,6 +627,7 @@ test('site profile, block during a request and reopen without a tab bypass', asy
     await expect(popup.locator('#profile')).toHaveValue('balanced')
     await page.goto(url)
     await popup.reload()
+    await expand(popup, 'siteTools')
     await popup.click('#site summary', { force: true })
     await popup.click('#blockSite', { force: true })
     await expect(popup.locator('#go')).toBeEnabled()
@@ -809,6 +835,7 @@ test('custom headers survive the probe, summary, 429 and batches and renew with 
           '</p>'),
     )
     await popup.selectOption('#scope', 'passage')
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'deep')
     setResponse((res) => {
       if (headers.length === 3) {
@@ -1032,7 +1059,7 @@ test('glossary uses full word boundaries across source limits and previews exact
   }
 })
 
-test('fast page renders a complete README in one update without adding table columns', async ({}, info) => {
+test('fast page shows the first verified batch before the second response without adding table columns', async ({}, info) => {
   const { popup, page, requests, worker, setResponse, close } = await launch(info)
   try {
     await worker.evaluate(async () => {
@@ -1074,10 +1101,12 @@ test('fast page renders a complete README in one update without adding table col
       if (requests.length === 2) release = reply
       else reply()
     })
-    await approve(popup)
-    await expect.poll(() => !!release).toBe(true)
+    const start = Date.now()
+    await popup.click('#direct', { force: true })
     const outputs = page.locator('[data-ai-translation]')
-    await expect(outputs).toHaveCount(0)
+    await expect(outputs).toHaveCount(12, { timeout: 3000 })
+    console.log('Time to first 12 translated blocks (ms)', Date.now() - start)
+    await expect.poll(() => !!release).toBe(true)
     release!()
     await expect(outputs).toHaveCount(44)
     expect(requests.length).toBe(4)
@@ -1266,7 +1295,7 @@ test('encrypted memory restores on reload, refreshes on demand and expires witho
     const settings = await context.newPage()
     await settings.goto(worker.url().replace('background.js', 'options.html'))
     await settings.click('#memory summary')
-    await expect(settings.locator('#memoryStats')).toContainText('متوقفة')
+    await expect(settings.locator('#memoryStats')).toContainText('مفعّلة')
     await expect(settings.locator('#memoryDays')).toHaveValue('30')
     await settings.check('#memoryEnabled')
     await settings.selectOption('#memoryDays', '1')
@@ -1274,6 +1303,7 @@ test('encrypted memory restores on reload, refreshes on demand and expires witho
     await expect(settings.locator('#memoryStats')).toContainText('مفعّلة')
     await page.bringToFront()
     await popup.reload()
+    await expand(popup, 'preferences')
     await expect(popup.locator('#force')).toBeVisible()
     await popup.selectOption('#scope', 'page')
     await popup.check('#fast')
@@ -1287,6 +1317,7 @@ test('encrypted memory restores on reload, refreshes on demand and expires witho
     await popup.reload()
     await expect(popup.locator('#status')).toContainText('من الذاكرة 1')
     await popup.selectOption('#scope', 'page')
+    await expand(popup, 'preferences')
     await popup.check('#force')
     await approve(popup)
     await expect(popup.locator('#status')).toContainText('بانتظار')
@@ -1382,6 +1413,7 @@ test('reload skips a changed paragraph, restores the rest and sends only misses 
     )
     await page.reload()
     await popup.selectOption('#scope', 'page')
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'economy')
     await approve(popup)
     await expect(popup.locator('#status')).toContainText('بانتظار')
@@ -1474,6 +1506,7 @@ test('smart direction changes translated blocks in place and excludes code from 
     await approve(popup)
     const output = page.locator('[data-ai-translation]')
     await expect(output).toHaveAttribute('dir', 'rtl')
+    await expand(popup, 'preferences')
     await popup.check('#smartDirection', { force: true })
     await expect(output).toHaveAttribute('dir', 'ltr')
     await popup.click('#reader', { force: true })
@@ -1530,6 +1563,7 @@ test('language fonts override themes and update both surfaces without translatin
     await approve(popup)
     const output = page.locator('[data-ai-translation]')
     await expect(output).toHaveText('ترجمة')
+    await expand(popup, 'interface')
     await popup.click('#fonts > summary', { force: true })
     await popup.selectOption('#languageFont', 'serif')
     await expect(output).toHaveCSS('font-family', 'serif')
@@ -1576,6 +1610,7 @@ test('packaged Arabic fonts render on strict pages and in reader without remote 
     await popup.selectOption('#scope', 'passage')
     await approve(popup)
     await expect(page.locator('[data-ai-translation]')).toBeVisible()
+    await expand(popup, 'interface')
     await popup.click('#fonts > summary', { force: true })
     for (const name of ['Almarai', 'Noto Naskh Arabic', 'Tajawal', 'Cairo']) {
       await popup.selectOption('#languageFont', name)
@@ -1610,9 +1645,10 @@ test('packaged Arabic fonts render on strict pages and in reader without remote 
 test('English interface and reader preserve Arabic target and original content', async ({}, info) => {
   const { popup, page, context, worker, close } = await launch(info)
   try {
+    await popup.click('#interface summary')
     await popup.selectOption('#uiLanguage', 'en')
     await expect(popup.locator('html')).toHaveAttribute('dir', 'ltr')
-    await expect(popup.locator('#go')).toHaveText('Preview text before sending')
+    await expect(popup.locator('#go')).toHaveText('Preview')
     await expect(popup.locator('#target')).toHaveValue('ar')
     await popup.selectOption('#scope', 'passage')
     await approve(popup)
@@ -1637,6 +1673,7 @@ test('English interface and reader preserve Arabic target and original content',
 test('direct translation sends once without summary while preview stays local', async ({}, info) => {
   const { popup, page, requests, close } = await launch(info)
   try {
+    await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'deep')
     await popup.selectOption('#scope', 'passage')
     await popup.click('#go', { force: true })
@@ -1649,6 +1686,38 @@ test('direct translation sends once without summary while preview stays local', 
     await expect(popup.locator('#review')).toBeHidden()
     expect(requests).toHaveLength(1)
     expect(requests[0]!.input).toContain('The port is blocked.')
+  } finally {
+    await close()
+  }
+})
+
+test('opted-in site reuses encrypted page in a fresh tab without session state or requests', async ({}, info) => {
+  const { popup, page, context, worker, url, requests, close } = await launch(info)
+  try {
+    await popup.reload()
+    await expect(popup.locator('#memoryBadge')).toHaveText('الذاكرة مفعّلة')
+    await expand(popup, 'preferences')
+    await expect(popup.locator('#revisit')).not.toBeChecked()
+    await popup.check('#revisit')
+    await expect
+      .poll(() =>
+        worker.evaluate(
+          async (url) => (await chrome.storage.local.get('revisit:' + url))['revisit:' + url],
+          url,
+        ),
+      )
+      .toBe(true)
+    await popup.click('#direct', { force: true })
+    await expect(page.locator('[data-ai-translation]')).toHaveText('ترجمة')
+    await expect(popup.locator('#memoryBadge')).toContainText('من النموذج 1')
+    await page.close()
+    await worker.evaluate(() => chrome.storage.session.clear())
+    const fresh = await context.newPage()
+    await fresh.goto(url)
+    await expect(fresh.locator('[data-ai-translation]')).toHaveText('ترجمة')
+    await popup.reload()
+    await expect(popup.locator('#memoryBadge')).toContainText('من الذاكرة 1')
+    expect(requests).toHaveLength(1)
   } finally {
     await close()
   }

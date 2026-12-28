@@ -117,6 +117,8 @@ test('TLS probes, page translations, restart, lock, endpoint changes, redirects 
     const article = await context.newPage()
     await article.goto(a.url)
     await popup.reload()
+    if (!(await popup.locator('#force').isVisible()))
+      await popup.locator('#preferences > summary').click()
     await expect(popup.locator('#force')).toBeVisible()
     await popup.selectOption('#scope', 'passage')
     await article.evaluate(
@@ -163,6 +165,8 @@ test('TLS probes, page translations, restart, lock, endpoint changes, redirects 
     await expect(article.locator('[data-ai-translation]')).toHaveText('ترجمة')
     expect(a.requests).toHaveLength(2)
     await popup.click('#undo', { force: true })
+    if (!(await popup.locator('#force').isVisible()))
+      await popup.locator('#preferences > summary').click()
     await popup.check('#force', { force: true })
     a.behavior.hold = true
     await popup.click('#go', { force: true })

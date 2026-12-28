@@ -39,7 +39,8 @@ if (theme) {
     const data = await chrome.storage.local.get(['theme', 'appearance', 'languageFonts'])
     apply(data.theme)
     document.body.style.fontFamily =
-      fontFor((data.languageFonts as FontMap) ?? {}, locale()) || 'system-ui,sans-serif'
+      fontFor((data.languageFonts as FontMap) ?? {}, locale()) ||
+      (locale() === 'ar' ? 'TajawalUI, system-ui, sans-serif' : 'system-ui,sans-serif')
     const a = data.appearance as Appearance | undefined
     theme.disabled = !!a?.sync
     if (a) applyUI(a, scheme.matches)
