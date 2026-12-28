@@ -1,190 +1,180 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center" dir="ltr"><strong>English</strong> · <a href="README.ar.md">العربية</a></p>
 
-# Perfect AI Translator
+<h1 align="center">
+  <img src="public/icon/128.png" width="72" height="72" alt=""><br>
+  Perfect AI Translator
+</h1>
 
-إضافة لترجمة صفحات الويب باستخدام نموذج الذكاء الاصطناعي الذي تختاره، مع وضع قراءة وذاكرة ترجمة محلية مشفّرة.
+<p align="center" dir="ltr">Translate web pages or selected text with your own AI provider. Read the translation on its own or compare it with the original.</p>
 
-**إصدار مفتوح المصدر · v0.5.3**
+<p align="center">
+  <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.3/Perfect-AI-Translator-0.5.3-chrome.zip"><strong>Download for Chromium · v0.5.3</strong></a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="LICENSE">MPL-2.0</a> ·
+  <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/issues/new">Report an issue</a>
+</p>
 
-[تنزيل الإضافة الجاهزة لمتصفحات Chromium](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.3/Perfect-AI-Translator-0.5.3-chrome.zip) · [صفحة الإصدار](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.3) · [English instructions](#english)
+![A Spanish article with English translations beneath each paragraph](assets/screenshots/bilingual-en.png)
 
-اختر `Perfect-AI-Translator-0.5.3-chrome.zip` من **Assets**. خيارا **Code → Download ZIP** و**Source code (zip)** ينزّلان ملفات التطوير، وقد تظهر رسالة «ملف Manifest غير موجود» عند محاولة تحميلها.
+*The screenshots show a sample article with prepared translations from a local test server.*
 
-[سياسة الخصوصية · Privacy policy](PRIVACY.md) · [MPL-2.0](LICENSE) · [Third-party notices](public/licenses)
+## Download
 
-## التثبيت لأول مرة
+Under [release assets](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.3), choose `Perfect-AI-Translator-0.5.3-chrome.zip`. The **Code → Download ZIP** and **Source code** archives require a build. Loading either directly can cause a missing manifest error.
 
-1. فكّ ضغط الحزمة في مجلد دائم مثل `Perfect-AI-Translator`. احتفظ بالمجلد في مكانه بعد التثبيت.
-2. افتح `brave://extensions` في Brave أو `chrome://extensions` في Chrome وفعّل **وضع المطوّر**.
-3. اختر **تحميل إضافة بدون حزمة** (Load unpacked) وحدّد المجلد الذي تجد فيه `manifest.json` و`background.js` مباشرة. إن رأيت مجلدًا آخر فقط، فافتحه أولًا.
-4. افتح مقالًا عامًا واضغط أيقونة الإضافة ثم **إعداد اتصال**. اختر المزوّد والنموذج وأدخل مفتاحك إذا لزم، ثم اضغط **اختبر الاتصال واحفظه**. انتظر رسالة النجاح قبل إغلاق الإعدادات.
-5. ارجع إلى المقال واختر **معاينة** لمراجعة النص أو **ترجمة الآن** للإرسال مباشرة. قد يحتسب المزوّد رسومًا للفحص والترجمة.
-
-## التحديث دون فقدان الإعدادات
-
-> **لا تضغط «إزالة» ولا تحمّل نسخة ثانية من مجلد جديد.** احتفظ بملف المتصفح الشخصي نفسه وبالمجلد الذي ثبّت منه الإضافة أول مرة. إزالة الإضافة تمسح بياناتها المحلية، وملف تصدير JSON لا يحتوي على مفتاح الخدمة.
-
-1. افتح صفحة الإضافات وحدّد بطاقة **Perfect AI Translator**. إذا نسيت المجلد، راجع مسار التحميل في **التفاصيل** قبل المتابعة. أغلق نافذة الإضافة وصفحة إعداداتها.
-2. فكّ الحزمة الجديدة في مجلد مؤقت. انسخ **محتويات** المجلد الذي يحتوي على `manifest.json` إلى مجلد التثبيت الأصلي، ووافق على استبدال الملفات. يجب أن يحلّ `manifest.json` الجديد محل القديم في المسار نفسه.
-3. في صفحة الإضافات، فعّل وضع المطوّر ثم اضغط **إعادة تحميل ↻** على بطاقة الإضافة الحالية. تحقّق من ظهور الإصدار `0.5.3` ثم حدّث صفحات الويب المفتوحة.
-4. افتح الإعدادات وتحقّق من بقاء المزوّد والنموذج. إذا ظهرت عبارة **المفتاح المحفوظ لهذه الوجهة**، فلا حاجة لإعادة إدخاله. عند التبديل بالخطأ إلى مزوّد آخر، اختر **العودة إلى الاتصال المحفوظ** قبل الحفظ.
-
-إذا ظهرت شاشة الإعداد الأول بعد التحديث، تحقّق من أنك تستخدم ملف المتصفح الصحيح والنسخة الأصلية قبل إدخال أي مفتاح. إذا ظهرت رسالة «حقل غير معروف»، أعد تحميل الإضافة نفسها وأعد فتح إعداداتها.
-
-للمزيد راجع [دليل Chrome لتحميل الإضافة وإعادة تحميلها](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) و[كيفية حفظ البيانات المحلية](https://developer.chrome.com/docs/extensions/reference/api/storage).
-
-## English
-
-[Download the ready-to-install Chromium ZIP](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.3/Perfect-AI-Translator-0.5.3-chrome.zip). The **Code → Download ZIP** and **Source code** archives require a build.
-
-**First install**
+## First install
 
 1. Extract the release ZIP to a permanent folder. Open `chrome://extensions` or `brave://extensions` and enable **Developer mode**.
 2. Choose **Load unpacked** and select the folder containing `manifest.json` and `background.js` directly.
 3. Open a public article, click the extension, choose **Set up connection**, enter your provider details and select **Test and save connection**. Wait for confirmation. Your provider may charge for tests and translations.
+4. Return to the article. Choose **Preview** to review the text or **Translate now** to send it immediately.
 
-**Update and keep your settings**
+## Update and keep your settings
 
 1. Keep the same browser profile and installation folder. **Do not remove the extension.** Removal clears local data. Exported JSON excludes keys.
 2. Close the popup and settings. Extract the new ZIP separately, then copy the contents into the original installation folder. Replace the old files, keeping `manifest.json` at the same path.
 3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.3`, refresh open web pages and check the saved model. A saved key stays hidden.
 4. If setup opens again, check the original profile and installation path before entering credentials.
 
+Check the installation path in **Details**. If you selected a different provider by mistake, return to the saved connection before saving. For an unknown field error, reload the extension and reopen settings. See Chrome’s [installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) and [storage reference](https://developer.chrome.com/docs/extensions/reference/api/storage).
+
 [Report an issue](https://github.com/AbdulazizFF/Perfect-AI-Translator/issues/new) with your browser, model and steps to reproduce. Omit keys and private page content.
 
-## تذكّر طريقة العرض
+## Remember your view
 
-اختر **الأصل والترجمة** أو **الترجمة فقط** من قائمة **العرض**. يُحفَظ اختيارك تلقائيًا على هذا الجهاز ويُطبّق على الترجمات الجديدة والمستعادة حتى بعد إغلاق المتصفح. لا يتطلب تغيير العرض طلب ترجمة جديدًا. يحتفظ وضع القراءة باختياره المستقل.
+Choose the original and translation together or the translation alone in **View**. The extension remembers your choice on this device across browser restarts and cached restores. Switching views makes no new translation request. Reader mode remembers its own preference.
 
-## الترجمة بنقرة واحدة
+## One-click translation
 
-اختر النطاق واللغة ثم **ترجمة الآن** لإرسال النص والقرائن مباشرة إلى المزوّد ضمن حد الطلبات. في نطاق الصفحة يشمل ذلك النص الظاهر عند التمرير. لا تُفعّل هذه النقرة ترجمة المواقع تلقائيًا. استخدم **معاينة** لمراجعة العينة أو طلب ملخص إضافي. تتطلب زيادة ميزانية المحاولات موافقة مستقلة.
+Choose a scope and language, then **Translate now** to send text and context within your request budget. Page scope can include more text as you scroll. This action applies to the current translation. Use **Preview** to review a sample or request a summary. Raising the attempt budget requires separate approval.
 
-## لغة الواجهة
+## Interface language
 
-تتبع النافذة والإعدادات وأدوات القارئ لغة المتصفح افتراضيًا، بالعربية للمتصفح العربي وبالإنجليزية لغيره. اختر **لغة الواجهة / Interface language** لتثبيت اختيارك. تتجدد النافذة عند التغيير، فاحفظ أي تعديلات أولًا. لا يؤثر الاختيار في لغة الترجمة. يبقى اسم الإضافة Perfect AI Translator في اللغتين.
+The popup, settings and reader default to Arabic for Arabic browsers and English otherwise. Choose **Interface language** to override this without changing the translation language. Save edits first because the popup reloads.
 
-لدراسة ترجمة يوتيوب والصور ونتائج التجارب المحلية راجع [دراسة الوسائط](docs/media-feasibility.md).
+See the [media feasibility study](docs/media-feasibility.md) for local experiments with image and YouTube translation.
 
-## تجربة محلية بلا مفتاح
+## Try it locally without a key
 
-اختر «اتصال مخصّص» من قائمة المزوّدين. من مجلد المشروع شغّل `npm run mock` باستخدام Node.js 24.24. افتح [مقال التجربة](http://127.0.0.1:8080) واضبط الاتصال كما يلي.
+From the project root, run `npm run mock` with Node.js 24.24. Open the [sample article](http://127.0.0.1:8080) and select a custom connection.
 
-| الحقل | القيمة |
+| Field | Value |
 | --- | --- |
-| صيغة الطلب | OpenAI Chat Completions |
-| عنوان الطلب الكامل | `http://127.0.0.1:8080/v1/chat/completions` |
-| معرّف النموذج | `local-small` |
-| الاعتماد | بدون مفتاح |
+| Request format | OpenAI Chat Completions |
+| Full endpoint | `http://127.0.0.1:8080/v1/chat/completions` |
+| Model ID | `local-small` |
+| Authentication | No key |
 
-اختر **اختبر الاتصال واحفظه** وامنح إذن الاتصال بالمضيف المحلي. عد إلى المقال، وافتح الإضافة واختر اللغة `ar` والنطاق **أول فقرة**. اضغط **معاينة**، وراجع الفقرة والقرائن ثم أكّد الإرسال. سترى «المنفذ محجوب.» ويمكنك اختيار **استعادة الأصل**. أوقف الخادم بضغط Ctrl+C. يعيد الخادم العبارة نفسها لأي مدخل، فلا تستخدمه لقياس الجودة.
+Choose **Test and save connection** and grant local host access. Return to the article, set the target to `ar`, choose the first paragraph, preview the text and confirm. You should see “المنفذ محجوب.” Choose **Restore original** to undo the change. Stop the server with Ctrl+C. The mock returns the same phrase for every input.
 
-## اختيار مزوّد
+## Choose a provider
 
-من الإعدادات اختر **مزوّد الخدمة**. تتضمن القائمة OpenCode Go مع DeepSeek وOpenAI وAnthropic وGoogle Gemini وDeepSeek المباشر وOpenRouter وGroq وZ.ai وMistral وGrok وKimi وQwen وTogether AI وPerplexity وLM Studio وOllama. لكل منها عنوان وصيغة، وتظهر أمثلة لمعرّفات بعض النماذج. اكتب معرّف النموذج يدويًا إذا كان الحقل فارغًا. تظهر إعدادات الاتصال ويمكن تعديلها من **العنوان وصيغة الطلب**. راجع توافر النموذج في حسابك قبل الاختبار. لا يلزم استيراد JSON لاستخدام OpenCode Go، وتُضاف ترويسة الجلسة تلقائيًا عند اختيار القالب. لا تنتقل المفاتيح من قالب إلى آخر.
+![English settings for choosing a provider and model](assets/screenshots/settings-en.png)
 
-لإضافة قالب محلي آخر، حدّث [قائمة المزوّدين](entrypoints/options/providers.ts) دون تضمين أي سر، ثم أعد البناء. يمكنك أيضًا اختيار **اتصال مخصّص** من الواجهة.
+Presets include OpenCode Go with DeepSeek, OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, Groq, Z.ai, Mistral, Grok, Kimi, Qwen, Together AI, Perplexity, LM Studio and Ollama. Each preset fills the endpoint and request format. Enter an available model ID if the field is empty. You can edit the endpoint and format. The OpenCode Go preset adds the session header automatically. Keys stay with their original connection.
 
-## وضع القراءة
+Use a custom connection for another provider, or edit the [preset list](entrypoints/options/providers.ts) without secrets and rebuild.
 
-اختر **وضع القراءة** في النافذة للوصول إلى المقال دون إرسال طلب ترجمة جديد. إذا ترجمت الصفحة مسبقًا تظهر النتائج المتاحة، ويمكنك إظهار الأصل وتغيير الخط والمظهر ومتابعة موضعك من شريط التقدم. اضغط Escape أو **إغلاق** للعودة إلى الصفحة.
+## Reader mode
 
-لترجمة محتوى المقال فقط، افتح وضع القراءة أولًا، ثم افتح الإضافة ثانية واختر نطاق الصفحة وراجع العينة وأكّد الترجمة. يُحدّد المحتوى من بنية الصفحة، وقد يشمل نصوصًا أخرى حين لا يتوفر عنصر واضح للمقال. افتح الوضع مجددًا لإدراج أقسام جديدة لم تكن موجودة عند فتحه.
+![English reader with the translated article and reading controls](assets/screenshots/reader-en.png)
 
-تُعرض صور الصفحة من عناوينها الأصلية وقد يعيد المتصفح تحميلها. ينتقل مشغّل الفيديو الأصلي مؤقتًا إلى طبقة القراءة عند دعم المتصفح لذلك ثم يعود إلى موضعه. تبقى الإطارات المضمّنة في الصفحة مع زر للانتقال إليها. تُرسل النصوص والقرائن المعتمدة فقط إلى المزوّد، ولا تُترجم الصور أو مسارات الصوت.
+Open **Reader mode** to see available translations without another request. Show the original, adjust typography and track reading progress. Press Escape or **Close** to return.
 
-## تخصيص القراءة واتجاه الفقرات
+To translate only the article, open the reader first, reopen the popup, choose page scope and preview before confirming. Extraction follows the page structure and can include other text when the article has no clear boundary. Reopen the reader to include newly added sections.
 
-افتح **وضع القراءة** ثم **Aa المظهر**. مرّر المؤشر أو تنقّل بلوحة المفاتيح لمعاينة الألوان، واضغط البطاقة لحفظ اختيارك. يغلق Escape لوحة المظهر أولًا ثم القارئ. يتيح «حسب النظام» تحديد ثيم نهاري وآخر ليلي. تتوفر خطوط مضمّنة وخطوط مثبّتة محليًا. يمكنك تخصيص الخط العربي واللاتيني والمسافات وعرض المقال والمحاذاة وأبعاد الوسائط وتعتيم الصور. تُحفظ هذه التعديلات لكل ثيم على حدة.
+Images use their original URLs and may reload. Where supported, the original video player moves into the reader and returns on close. Embedded frames stay on the page with a shortcut back. Only approved text and context go to the provider. Image and audio translation are outside this release.
 
-يتيح «عرض النص» الترجمة وحدها أو الأصل قبلها أو بعدها أو عرضهما في عمودين على الشاشات الواسعة أو إظهار الأصل عند المرور والتركيز. من نافذة الإضافة فعّل **اتجاه RTL ذكي لكل فقرة بعد الترجمة** لضبط اتجاه النصوص المختلطة حسب الحروف، مع استبعاد الروابط والأرقام من الترجيح. يطبّق التغيير فورًا على ترجمات التبويب والقارئ، ويحفظه للمرات القادمة. يستند التصنيف إلى [Perfect RTL](https://github.com/AbdulazizFF/perfect-rtl) ولا يغير واجهة الموقع.
+## Appearance and paragraph direction
 
-### الخط الافتراضي لكل لغة
+In **Appearance**, hover or use the keyboard to preview a theme, then select it to save. Escape closes the panel first. System mode can use different day and night themes. Each theme remembers Arabic and Latin fonts, spacing, width, alignment, media size and image dimming.
 
-من نافذة الإضافة اختر لغة الترجمة، ثم افتح **اللغة والخطوط** واختر **الخط الافتراضي لكل لغة**. في الإعدادات يمكنك أيضًا كتابة رمز اللغة مباشرة. يعرض الحقل عيّنة ويحفظ الاختيار على الجهاز لكل لغة أساسية، فتشترك ar وar-SA في خط واحد. يسري الاختيار على الترجمة داخل الصفحة ووضع القراءة، وتستخدم الواجهة الخط المحدد للغتها أيضًا. لتعود إلى خط الثيم اختر «تلقائي».
+Show the translation alone, the original before or after it, two columns on wide screens, or the original on hover and focus. Smart RTL in the popup adjusts individual translated paragraphs in the tab and reader immediately. It weighs letters while ignoring links and numbers. The setting persists and leaves the site's interface intact. The classifier draws on [Perfect RTL](https://github.com/AbdulazizFF/perfect-rtl).
 
-تضم مجموعة **Google Fonts** تجوال وكايرو والمراعي ونسخ نوتو. تعمل دون اتصال ولا تتطلب تثبيت الخط أو منح إذن قراءة الخطوط. ترفق الحزمة ملفات WOFF2 العربية واللاتينية بوزني 400 و700 من Fontsource 6.0.0 مع [تراخيصها](public/licenses)، وتحمّل العائلة المختارة عند الحاجة.
+### Default font by language
 
-اختر من الخطوط العامة أو اضغط **عرض الخطوط المثبّتة في المتصفح**. قد يطلب المتصفح إذنًا لقراءة أسماء الخطوط عندها. لا تُرسل القائمة إلى أي مزوّد ولا تُحفظ. إذا تعذّرت قراءتها يمكنك إدخال اسم عائلة خط مثبّت يدويًا. يظهر خط بديل عندما لا يتوفّر الخط أو لا يدعم الحروف. لا تنزّل الإضافة خطوطًا من الإنترنت.
+Select a translation language and open the language and font controls, or enter a language code in settings. The font preview applies to the base language, so `ar` and `ar-SA` share a choice. It applies to page translations, the reader and the matching interface language. Choose automatic to restore the theme font.
 
-### استيراد الثيمات
+Tajawal, Cairo, Almarai and Noto Naskh Arabic work offline. The package includes Arabic and Latin WOFF2 files at weights 400 and 700 from Fontsource 6.0.0 with their [licenses](public/licenses). Only the selected family loads.
 
-من **ثيمات وضع القراءة** في الإعدادات استورد [مثال Midnight Reader](examples/midnight-reader.json) أو أنشئ ملفك حسب [مخطط الثيم](src/themes/theme.schema.json). يمكن وراثة أحد [الثيمات المدمجة](src/themes/presets) عبر extends. تصدير الثيم يحفظ الألوان والتخطيط والخطوط الفعلية في JSON مستقل. يمكن تطبيق ألوانه على نافذة الإضافة والإعدادات أيضًا.
+You can use generic fonts, enter an installed family manually or ask the browser to list installed fonts. The browser may request permission. The list stays in memory and is never sent to a provider. Missing fonts or characters use a fallback.
 
-يمكن استيراد ملف ألوان VS Code بصيغة JSON أو JSONC حتى 1 ميغابايت. تستخدم الإضافة الألوان المتاحة في colors وتكمل الناقص بألوان فاتحة أو داكنة. تهمل الشفافية ولا تتبع ملفات include أو تستورد قواعد tokenColors أو حزم VSIX. أعد فتح القارئ بعد الاستيراد. تحفظ الإضافة حتى 30 ثيمًا مستوردًا على الجهاز.
+### Import themes
 
-### المقالات التقنية وMarkdown
+Import [Midnight Reader](examples/midnight-reader.json) in reader theme settings or follow the [theme schema](src/themes/theme.schema.json). Use `extends` to inherit a [built-in theme](src/themes/presets). Export saves resolved colors, layout and fonts as standalone JSON. You can also apply the colors to the popup and settings.
 
-يحافظ القارئ على بنية العناوين والقوائم والاقتباسات والجداول البسيطة، ويعرض الكود في كتل مستقلة من اليسار إلى اليمين مع زر نسخ. يدعم التلوين المحلي عند تحديد JavaScript وTypeScript وPython وBash وJSON وCSS وHTML/XML وSQL. تعرض اللغات الأخرى بخط ثابت العرض. لا يرسل القارئ عناصر pre وcode إلى النموذج. عند غياب المصطلح البرمجي من الترجمة يُعرض بجوارها. استعادة الروابط والتأكيد في الترجمة تعتمد على بقاء نصها مطابقًا.
+VS Code JSON and JSONC color themes up to 1 MB are supported. Missing colors fall back to a light or dark palette. Transparency, external includes, token rules and VSIX packages are ignored. Reopen the reader after importing. You can save up to 30 imported themes locally.
 
-يعرض القارئ Markdown داخل pre المعلّم md أو markdown أو في صفحة .md خام. لا ينفّذ HTML المضمّن. «نسخ Markdown» ينسخ النص المعروض وكتل الكود بتنسيق مبسّط إذا سمح المتصفح بالحافظة. لا ينسخ مشغلات الفيديو. راجع [تراخيص الاعتماديات](public/licenses).
+### Technical articles and Markdown
 
-## ربط خدمة ترجمة
+The reader preserves headings, lists, quotes and simple tables. Code blocks run left to right with a copy button. Local highlighting supports labeled JavaScript, TypeScript, Python, Bash, JSON, CSS, HTML/XML and SQL. Other languages use monospace. The reader excludes `pre` and `code` from model requests and displays missing inline code beside the translation. Links and emphasis depend on matching text.
 
-عند الإعداد لأول مرة يُقترح OpenAI مع `gpt-6-luna` ومستوى تفكير `none`. لا يتغيّر الاتصال السابق عند التحديث. للتبديل ضمن عنوان OpenAI المحفوظ عدّل معرّف النموذج مباشرة وأبقِ «المفتاح المحفوظ لهذه الوجهة» ثم اختبر الاتصال واحفظه. لا تستخدم مفتاح مزوّد آخر.
+Raw Markdown pages and preformatted blocks labeled `md` or `markdown` render without running embedded HTML. **Copy Markdown** copies simplified text and code when the clipboard is available. Video players are excluded. See [third-party notices](public/licenses).
 
-يُحفظ المستوى في `connection.reasoningEffort` عند اختياره. يحذف «تلقائي» الحقل ويترك القرار للمزوّد. تستخدم طلبات الفحص والترجمة `reasoning_effort` في Chat Completions و`reasoning.effort` في Responses. لا يُرسل الحقل إلى Claude Messages. راجع [مستويات Luna المدعومة](https://developers.openai.com/api/docs/models/gpt-6-luna) قبل ضبط نماذج أخرى فقد تختلف الخيارات.
+## Connect a translation service
 
+New installations suggest OpenAI with `gpt-6-luna` and reasoning effort `none`. Updates keep existing connections. To change models at the same endpoint, edit the model ID, keep the saved key, then test and save.
 
-انسخ عنوان الطلب الكامل من مزوّدك. تحتفظ الإضافة بالمسار والمنفذ والاستعلام العام. أدخل معرّف نموذج متاح لك. الأمثلة التالية توضّح صيغ الطلبات.
+Automatic reasoning removes `connection.reasoningEffort`. Explicit levels use `reasoning_effort` for Chat Completions and `reasoning.effort` for Responses. Claude Messages omits this field. Check your model's supported levels before reusing [Luna settings](https://developers.openai.com/api/docs/models/gpt-6-luna).
 
-| الصيغة | مثال للعنوان | عند ربط مفتاح جديد |
+Copy the complete endpoint, including any path, port and public query parameters.
+
+| Format | Example endpoint | Authentication |
 | --- | --- | --- |
-| OpenAI Chat Completions | `https://api.openai.com/v1/chat/completions` | `Authorization` مع بادئة `Bearer ` |
-| OpenAI Responses | `https://api.openai.com/v1/responses` | `Authorization` مع بادئة `Bearer ` |
-| Claude Messages | `https://api.anthropic.com/v1/messages` | `x-api-key` وترسل الإضافة أيضًا `anthropic-version` |
+| OpenAI Chat Completions | `https://api.openai.com/v1/chat/completions` | `Authorization` with a `Bearer ` prefix |
+| OpenAI Responses | `https://api.openai.com/v1/responses` | `Authorization` with a `Bearer ` prefix |
+| Claude Messages | `https://api.anthropic.com/v1/messages` | `x-api-key` plus the automatic `anthropic-version` header |
 
-اختر **ربط مفتاح جديد**. أدخل مفتاح الخدمة وحده. يُحفظ تلقائيًا على الجهاز بعد نجاح الاختبار دون طلب كلمة مرور. راجع الوجهة والترويسات قبل الاختبار. قد تُحتسب جملة الفحص الثابتة وطلبات الترجمة والإعادة والملخص على حسابك. تحقّق من صلاحية استخدام الواجهة والتكلفة مع مزوّدك أولًا. إذا رفض الخادم الاعتماد أو أعاد التوجيه، راجع المسار النهائي وأعد الربط.
+When linking a new key, enter only its value. Check the destination and headers first. A successful test saves it locally without a password by default. Your provider may charge for the test prompt, translations, retries and summaries. If authentication fails or the endpoint redirects, check the final URL and relink.
 
-### مثال OpenCode Go
+### OpenCode Go example
 
-راجع [ملف المثال الخالي من المفاتيح](examples/opencode-go.json) قبل استيراده، فهو يستبدل إعداداتك. يمكنك أيضًا نسخ عنوانه إلى الواجهة واختيار OpenAI Chat Completions. استبدل `example-model` بمعرّف متاح لك. في **ترويسات الطلب** تأكد من وجود صف واحد باسم `x-opencode-session` ونوع **معرّف جلسة تلقائي**. يتغير المعرّف مع الجلسة. اربط المفتاح محليًا فقط إذا سمحت خدمتك بهذا الاستخدام. تحقّقنا من استيراد الملف ومحاكاة المسار محليًا. يبقى توافق الحساب والبوابة الفعلية غير مختبر.
+Review the [key-free example](examples/opencode-go.json) before importing because import replaces settings. Alternatively, copy its endpoint, choose Chat Completions and replace `example-model` with an available ID. Keep one `x-opencode-session` header with an automatic session ID. Link your key locally if your provider permits this use. Local tests cover import and a simulated endpoint. Live gateway and account compatibility remain unverified.
 
-عند استخدام DeepSeek V4 عبر عنوان Go الوارد في المثال بصيغة Chat Completions، تطلب الإضافة بث الرد وتنتظر 25 ثانية لبدء الاستجابة و100 ثانية إجمالًا. تعرض النص بعد اكتماله فقط. إذا أخفقت المحاولة، راجع الرسالة أسفل النافذة قبل المحاولة مجددًا. قد تحتسب الخدمة الطلب السابق. جرّب فقرة قصيرة بنطاق «أول فقرة» لتفريق مشكلة الاتصال عن مشكلة تجميع الصفحة.
+DeepSeek V4 on the example Go endpoint uses streaming with a 25-second response start timeout and a 100-second total timeout. Text appears when complete. Check the popup before retrying because the previous attempt may be billable. Test a short first paragraph to isolate connectivity from page batching.
 
-## القراءة السريعة
+## Fast page translation
 
-من **خيارات الترجمة** فعّل «ترجمة سريعة بدفعات متتابعة» لنطاق الصفحة. يبدأ مفعّلًا لجميع النماذج ما لم تخصّص حجم الدفعة أو حدّ النص، ويُحفظ اختيارك الصريح محليًا. يجمع حتى 12 مقطعًا متوافقة اللغة و1500 محرف نص في الطلب بدل حدّي الفقرات ومحارف النص العاديين، مع احترام سقف الإدخال الكلي. يحتاج إلى نموذج يُرجع مصفوفة JSON مرتبة بالمعرّفات. ألغِ الخيار للنماذج التي تتعثر بهذا التنسيق.
+Fast batching starts enabled unless you customized batch size or text limits. The popup saves your override. Each request groups up to 12 compatible segments and 1,500 text characters within the overall input limit. Disable batching for models that struggle to return an ordered JSON array with IDs.
 
-تظهر كل دفعة بمجرد اكتمالها والتحقق من معرّفاتها. يمكن أن يكتمل النص القصير المتجانس في طلب واحد. عند الخطأ تظهر الدفعات المكتملة فقط. إذا نفدت المحاولات في الوضع العادي أو السريع، اختر «معاينة الباقي» بنفس اللغتين ثم اختر «متابعة بموافقة إضافية» لترجمة الباقي ضمن ميزانية جديدة قد تُحتسب عليك. لا تبدأ هذه المتابعة تلقائيًا.
+Verified batches appear as they finish. A short page may fit in one request. On failure, completed batches remain visible. When attempts run out, preview the remaining text with the same language pair and explicitly approve a new budget to continue. Additional requests may incur charges.
 
-## حفظ المفتاح على الجهاز
+## Save credentials locally
 
-تحفظ الإضافة المفتاح والترويسات السرية مشفّرة في بياناتها المحلية في ملف المتصفح. يستخدم عامل الإضافة مفتاح تشفير غير قابل للتصدير في IndexedDB لفتحها تلقائيًا بعد إعادة تشغيل المتصفح. يستطيع من يستخدم ملف المتصفح نفسه إجراء طلبات بحسابك. لا تضع مفتاح الخدمة في مجلد الإضافة أو في ملف إعدادات JSON. لا تنتقل المفاتيح عبر التصدير أو المزامنة.
+The extension encrypts keys and secret headers in your browser profile. A non-exportable IndexedDB key allows automatic access after restart. Anyone using the unlocked profile may use the connection. Keep secrets out of the extension folder and JSON files. Keys are excluded from export and sync.
 
-إذا كنت تستخدم إصدارًا سابقًا، أدخل عبارة مرور الخزنة مرة واحدة ثم اضغط **حفظ على هذا الجهاز بدون كلمة مرور**. يحتفظ ذلك بالاتصال وذاكرة الترجمة، دون طلب من المزوّد. لا تُحفظ كلمة المرور نفسها.
+To migrate an existing password vault, unlock once and choose to save on this device without a password. This keeps the connection and memory locally without contacting the provider.
 
-على جهاز مشترك يمكنك عند الإعداد لأول مرة اختيار **طلب كلمة مرور لحماية المفتاح**. عند فتح خزنة موجودة مؤقتًا، يمكنك تحديد «إبقاء الخزنة مفتوحة» على جهازك الخاص. يحتفظ المتصفح بمفتاح فك التشفير في ذاكرة جلسة الإضافة حتى إنهاء المتصفح بالكامل أو القفل اليدوي أو إعادة تحميل الإضافة. يظل الوصول متاحًا لمن يستخدم ملف المتصفح خلال هذه الفترة، حتى بعد الخمول. عبارة المرور لا تُحفظ.
+On shared devices, choose password protection during setup. The vault normally locks after 15 minutes of inactivity, worker shutdown or manual locking. Keeping it open stores the decryption key in extension session memory until full browser exit, manual lock or extension reload. Anyone using that profile has access during this period. The passphrase is never saved and cannot be recovered.
 
-## التحكم في النص والخصوصية
+## Control text and privacy
 
-- راجع الوجهة قبل الإرسال. يستلم الخادم النص والقرائن المختارة والتعليمات والمصطلحات المطابقة وقد يحتفظ بها. يتيح نطاق **الصفحة** إرسال فقرات جديدة تظهر أثناء التمرير. اختر **إيقاف** لوقف العمل. لا يمكن سحب نص وصل إلى الخادم.
-- تتجاوز الإضافة النص داخل العناصر التي تضبط اختصار السطر بنقاط الحذف أو تحدّ عدد الأسطر المعروضة. قد تتجاوز بذلك جزءًا ظاهرًا لتجنّب إرسال تتمّة مخفيّة.
-- اختر **اقتصادي** بلا قرائن، أو **متوازن** للسياق القريب، أو **موسّع** لقرائن إضافية وطلب ملخص اختياري. ابدأ بفقرة واحدة لكل طلب مع النماذج الصغيرة. حدّ الموافقة الواحدة ٣٠ محاولة كحد أقصى مع الإعادة. غيّره من **السياق وحدود الطلبات**.
-- من **إعدادات الموقع** احظر المضيف أو احفظ نمطًا له. من **قاموس الموقع** أضف مصطلحًا لزوج لغات محدد. راجع مخرجات النموذج، فقد يخطئ حتى مع السياق.
-- استخدم HTTPS. يُسمح باتصال HTTP المحلي مع `localhost` و`127.0.0.1` و`[::1]`. لا يثبت HTTP هوية العملية المحلية. لا تضع أسرارًا في العنوان أو اسم النموذج أو التعليمات أو البادئات أو القيم العامة.
-- تُشفّر أسرار الاتصال محليًا. عند اختيار الحماية بكلمة مرور تُقفل الخزنة بعد ١٥ دقيقة من الخمول أو توقف عامل الإضافة أو القفل اليدوي. لا يمكن استعادة عبارة المرور المفقودة من الإضافة.
+- Review the destination. The provider receives the requested passages, selected context, instructions and matching terms and may retain them. Stop to prevent further work. Sent text cannot be recalled.
+- The extension skips text in elements with ellipsis or line clamping to avoid sending hidden continuations.
+- Choose minimal context, nearby context or expanded context with an optional summary. Start with one paragraph per request for small models. Adjust the default 30-attempt budget, including retries, in context settings.
+- Block a site, save a profile for it or add glossary entries per language pair. Check translations for mistakes.
+- Use HTTPS. HTTP is limited to `localhost`, `127.0.0.1` and `[::1]`. Local HTTP cannot authenticate the receiving process. Keep secrets out of URLs, model IDs, instructions, prefixes and public fields.
 
-## ذاكرة الترجمة المحلية المشفّرة
+## Encrypted local translation memory
 
-الحفظ مفعّل افتراضيًا لمدة 30 يومًا من الإصدار 0.5.0. يبقى اختيارك السابق ساريًا إن عطّلته صراحةً. للتغيير افتح **ذاكرة الترجمة المحلية المشفّرة** في الإعدادات ثم احفظ اختيارك. لا تُستخدم في التصفح الخاص ولا تدخل في نقل الإعدادات عبر JSON.
+New installations retain results for 30 days by default. Previous explicit opt-outs persist. Change and save the setting in translation memory options. Private browsing and JSON transfers exclude memory.
 
-- بعد تأكيد ترجمة صفحة عادية، حدّثها في التبويب النشط نفسه وبالعنوان نفسه. مع بقاء إذن القراءة والإعدادات وفتح الخزنة إن اخترت حمايتها بكلمة مرور، تعرض الإضافة النتائج المطابقة بلا أي طلب ترجمة تلقائي. تتوقف الاستعادة بعد 100 دفعة مفقودة كحد وقائي. أوقف الترجمة أو استعد الأصل لإلغاء الاستعادة التلقائية.
-- للاستعادة عبر التبويبات وبعد إعادة تشغيل المتصفح، افتح **خيارات الترجمة** في نافذة الإضافة وفعّل **استعادة المحفوظ تلقائيًا لهذا الموقع** قبل ترجمة الصفحة. يتطلب ذلك إذن قراءة الموقع ويعمل على HTTPS والخوادم المحلية المدعومة. يُحفظ اختيار الموقع بعنوان الأصل محليًا، وتُشفّر بيانات استئناف الصفحة مع الذاكرة. تنطبق الاستعادة على الصفحة العادية المطابقة بإعداداتها نفسها، عند اكتمال التحميل في التبويب النشط. لا تُرسل النصوص غير المحفوظة تلقائيًا. التعطيل يزيل تفضيل الموقع، ويمكن سحب الإذن من المتصفح.
-- بخلاف ذلك، أو في وضع القراءة أو التحديد، انقر **ترجمة الآن** أو استخدم المعاينة. تعيد الإضافة استخدام النتائج المطابقة وترسل الناقص فقط. لإجبار النموذج على ترجمة جديدة حدّد **إعادة الترجمة من النموذج وتحديث الذاكرة** قبل المعاينة.
-- تعتمد المطابقة على عنوان الصفحة الكامل والاتصال والنموذج والنمط والنص واللغة والسياق والتعليمات والمصطلحات المستخدمة. في الوضع السريع يؤثر تعديل فقرة في دفعتها كاملة وقد يؤثر في قرائن دفعة مجاورة.
-- تُستبعد النتيجة فور انتهاء مدتها من تاريخ الحفظ. اختر يومًا أو 7 أو 30 (الافتراضي) أو 90 يومًا. يجري التنظيف عند تشغيل العامل وكل ساعة أثناء عمل المتصفح بإذن alarms، وعند الحفظ. تُحذف أقدم النتائج أولًا عند تجاوز 100 ميبيبايت تقديريًا. يمكنك مسح مضيف محدد أو جميع النتائج. الإيقاف يمسح الذاكرة ولا يزيل الترجمات المعروضة من الصفحات المفتوحة.
-- تحفظ الإضافة المخرجات في IndexedDB بتشفير AES-GCM وتهيئة عشوائية لكل كتابة، وتستخدم HMAC لفهرسة المدخلات والمضيف دون حفظ نصوص المصدر أو العناوين في السجلات. يبقى وقت الحفظ والحجم ظاهرين. تستخدم الاتصالات المرتبطة مفتاح تشفير بيانات الاتصال، أما الاتصالات بلا أسرار فتستخدم مفتاحًا غير قابل للتصدير محفوظًا محليًا في ملف المتصفح نفسه. لا يمنع ذلك من يستخدم ملف المتصفح المفتوح من الوصول إلى نتائج الاتصالات بلا أسرار.
+- Reload the same URL in the active tab after confirming a page translation. With matching settings, site access and an unlocked connection, cached results return without new requests. Restore stops after 100 missing batches. Stop or restore the original to cancel automatic reuse.
+- For new tabs and restarts, enable automatic restore for the site **before translating**. This requires site permission on HTTPS or supported local hosts. The site origin is saved locally and resume data is encrypted. Matching pages restore when loaded in the active tab. Missing text stays unsent. Disable the rule and revoke browser access as needed.
+- For other pages, selections and reader mode, use **Translate now** or preview. Matching results are reused and only missing text is sent. To replace cached results, select the retranslation option before previewing.
+- Matching considers the full URL, connection, model, profile, text, language, context, instructions and terms. A change may affect a whole batch and adjacent context.
+- Choose 1, 7, 30 or 90 days. Expired entries stop matching immediately. Cleanup runs on worker startup, hourly while the browser runs and on save. Older results are evicted above an estimated 100 MiB. Clear one site or all results. Disabling memory clears it but leaves displayed translations visible.
+- IndexedDB stores AES-GCM encrypted results with fresh initialization values. HMAC indexes inputs and hosts. Time and size remain visible. Linked connections use their data key. Connections without secrets use a local non-exportable key accessible through the open profile.
 
-## النقل والتراجع
+## Transfer settings and undo
 
-افتح **نقل الإعدادات عبر JSON** وعاين التصدير قبل التنزيل. قد تكشف أسماء المواقع والقواميس والتعليمات والعناوين معلومات شخصية. لا ينقل الملف أسرار الخزنة أو روابطها أو قيم الجلسة أو أذونات المتصفح.
+Preview JSON before exporting. Site names, glossaries, instructions and endpoints may be personal. Exports exclude secrets, credential bindings, session values and browser permissions.
 
-على الجهاز الثاني اختر ملف UTF-8 بحد أقصى ٤ ميبيبايت وفق [المخطط ١](src/contracts/config.schema.json). اختر **معاينة الاستيراد** وراجع الحذف (−) والإضافة (+) والوجهة. تُرفض الحقول المجهولة والمكررة والتعارضات. يستبدل التطبيق الإعدادات ويوقف الترجمة ويقفل الخزنة المحمية بكلمة مرور ويحافظ على حظر المواقع الحالي. يتيح **معاينة العودة إلى ما قبل الاستيراد الأخير** الرجوع حتى لو عدّلت الإعدادات لاحقًا. تحتفظ نسخة التراجع المحلية بتعريفات الترويسات المعطّلة التي يستبعدها التصدير. بعد الاستيراد أو التراجع أعد إدخال الأسرار محليًا واختبر الاتصال. يمكنك **استعادة الأصل** في التبويب المترجم حتى قبل إعادة الربط.
+Import a UTF-8 file up to 4 MiB following [schema v1](src/contracts/config.schema.json). Review additions, removals and the destination. Unknown or duplicate fields and conflicts are rejected. Import replaces settings, stops translation, locks a password vault and preserves existing site blocks. You can preview and undo the last import even after later edits. The local rollback snapshot retains disabled header definitions excluded from export. After import or rollback, relink secrets locally and test. You can restore the original page before relinking.
 
-## البناء والمساهمة
+## Build and contribute
 
-استخدم Node.js 24.24 وnpm 11 وOpenSSL لإنشاء شهادات الاختبار المحلية. نفّذ الأوامر من جذر نسخة نظيفة.
+Use Node.js 24.24, npm 11 and OpenSSL for local test certificates. Run from a clean checkout.
 
 ```sh
 npm ci
@@ -195,9 +185,11 @@ npm run browser
 npm run package
 ```
 
-يمكن تجاوز تنزيل Chromium بتعيين `CHROMIUM_PATH` لمسار تنفيذي كامل يدعم تحميل الإضافات. يبني أمر المتصفح الإضافة ويشغّل Playwright بملفات مستخدمين مؤقتة. ينتج أمر الحزم ملف `.output/ai-translator-extension-0.5.3-chrome.zip`. أعد تشغيل مصفوفة النقل وحدها بعد البناء بأمر `npx playwright test tests/browser/transfer.spec.ts`.
+Set `CHROMIUM_PATH` to a compatible browser executable to skip the download. The browser command builds and runs Playwright with temporary profiles. Packaging creates `.output/ai-translator-extension-0.5.3-chrome.zip`. After building, run `npx playwright test tests/browser/transfer.spec.ts` for transfer tests alone.
 
-- **خدمة جديدة** — للواجهات المتوافقة يكفي إعداد العنوان والنموذج والترويسات. لصيغة جديدة وسّع المخطط ونوع الاتصال في [config.ts](src/core/config.ts) ومحدّد الصيغة في [الإعدادات](entrypoints/options/index.html). أضف ترميز الطلب وفك الرد في [protocol.ts](src/providers/protocol.ts)، وراجع [الترويسات](src/core/headers.ts) ومعاينتها. أبقِ الإرسال في [بوابة النقل](src/platform/transport.ts). اختبر الرد الناقص وتغيير الوجهة وإعادة الربط والتصدير.
-- **قاعدة جديدة** — عدّل المخطط و`resolve` في [config.ts](src/core/config.ts). احفظ أولوية الحظر ثم التبويب فالمضيف فالمستخدم فالافتراضيات. حدّث واجهة الضبط ورسائلها، وأضف حالات للحدود والتعارض والتراجع في [اختبارات الوحدة](tests/unit) وتجربة فعلية في [اختبارات المتصفح](tests/browser). لا تعدّل `generated.cjs` يدويًا.
+- **Provider support** — Configure the endpoint, model and headers for compatible services. For a new protocol, update the schema, [connection type](src/core/config.ts), [settings](entrypoints/options/index.html), [serialization](src/providers/protocol.ts) and [headers](src/core/headers.ts). Keep network access in the [transport layer](src/platform/transport.ts). Test partial responses, destination changes, relinking and export.
+- **New rules** — Update the schema and `resolve` in [config.ts](src/core/config.ts). Preserve precedence from blocks through tab, host, user and defaults. Update controls and messages. Cover limits, conflicts and rollback in [unit](tests/unit) and [browser tests](tests/browser). Regenerate `generated.cjs` through the build.
 
-راجع [نتائج التحقق وحدودها](docs/verification.md) قبل تفسير نجاح الاختبارات.
+See [verification notes](docs/verification.md) for test coverage and limitations.
+
+<p align="center"><strong>English</strong> · <a href="README.ar.md">العربية</a></p>
