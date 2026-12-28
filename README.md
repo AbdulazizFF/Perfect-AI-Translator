@@ -4,11 +4,13 @@
 
 إضافة لترجمة صفحات الويب باستخدام نموذج الذكاء الاصطناعي الذي تختاره، مع وضع قراءة وذاكرة ترجمة محلية مشفّرة.
 
-**نسخة تجريبية خاصة · v0.5.2**
+**إصدار مفتوح المصدر · v0.5.3**
 
-[تنزيل الإضافة الجاهزة لمتصفحات Chromium](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.2/Perfect-AI-Translator-0.5.2-chrome.zip) · [صفحة الإصدار](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.2) · [English instructions](#english)
+[تنزيل الإضافة الجاهزة لمتصفحات Chromium](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.3/Perfect-AI-Translator-0.5.3-chrome.zip) · [صفحة الإصدار](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.3) · [English instructions](#english)
 
-سجّل الدخول بحساب GitHub المدعو إلى المستودع. اختر `Perfect-AI-Translator-0.5.2-chrome.zip` من **Assets**. خيارا **Code → Download ZIP** و**Source code (zip)** ينزّلان ملفات التطوير، وقد تظهر رسالة «ملف Manifest غير موجود» عند محاولة تحميلها.
+اختر `Perfect-AI-Translator-0.5.3-chrome.zip` من **Assets**. خيارا **Code → Download ZIP** و**Source code (zip)** ينزّلان ملفات التطوير، وقد تظهر رسالة «ملف Manifest غير موجود» عند محاولة تحميلها.
+
+[سياسة الخصوصية · Privacy policy](PRIVACY.md) · [MPL-2.0](LICENSE) · [Third-party notices](public/licenses)
 
 ## التثبيت لأول مرة
 
@@ -24,7 +26,7 @@
 
 1. افتح صفحة الإضافات وحدّد بطاقة **Perfect AI Translator**. إذا نسيت المجلد، راجع مسار التحميل في **التفاصيل** قبل المتابعة. أغلق نافذة الإضافة وصفحة إعداداتها.
 2. فكّ الحزمة الجديدة في مجلد مؤقت. انسخ **محتويات** المجلد الذي يحتوي على `manifest.json` إلى مجلد التثبيت الأصلي، ووافق على استبدال الملفات. يجب أن يحلّ `manifest.json` الجديد محل القديم في المسار نفسه.
-3. في صفحة الإضافات، فعّل وضع المطوّر ثم اضغط **إعادة تحميل ↻** على بطاقة الإضافة الحالية. تحقّق من ظهور الإصدار `0.5.2` ثم حدّث صفحات الويب المفتوحة.
+3. في صفحة الإضافات، فعّل وضع المطوّر ثم اضغط **إعادة تحميل ↻** على بطاقة الإضافة الحالية. تحقّق من ظهور الإصدار `0.5.3` ثم حدّث صفحات الويب المفتوحة.
 4. افتح الإعدادات وتحقّق من بقاء المزوّد والنموذج. إذا ظهرت عبارة **المفتاح المحفوظ لهذه الوجهة**، فلا حاجة لإعادة إدخاله. عند التبديل بالخطأ إلى مزوّد آخر، اختر **العودة إلى الاتصال المحفوظ** قبل الحفظ.
 
 إذا ظهرت شاشة الإعداد الأول بعد التحديث، تحقّق من أنك تستخدم ملف المتصفح الصحيح والنسخة الأصلية قبل إدخال أي مفتاح. إذا ظهرت رسالة «حقل غير معروف»، أعد تحميل الإضافة نفسها وأعد فتح إعداداتها.
@@ -33,7 +35,7 @@
 
 ## English
 
-[Download the ready-to-install Chromium ZIP](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.2/Perfect-AI-Translator-0.5.2-chrome.zip) while signed in with your invited GitHub account. The **Code → Download ZIP** and **Source code** archives require a build.
+[Download the ready-to-install Chromium ZIP](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.3/Perfect-AI-Translator-0.5.3-chrome.zip). The **Code → Download ZIP** and **Source code** archives require a build.
 
 **First install**
 
@@ -45,10 +47,14 @@
 
 1. Keep the same browser profile and installation folder. **Do not remove the extension.** Removal clears local data. Exported JSON excludes keys.
 2. Close the popup and settings. Extract the new ZIP separately, then copy the contents into the original installation folder. Replace the old files, keeping `manifest.json` at the same path.
-3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.2`, refresh open web pages and check the saved model. A saved key stays hidden.
+3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.3`, refresh open web pages and check the saved model. A saved key stays hidden.
 4. If setup opens again, check the original profile and installation path before entering credentials.
 
 [Report an issue](https://github.com/AbdulazizFF/Perfect-AI-Translator/issues/new) with your browser, model and steps to reproduce. Omit keys and private page content.
+
+## تذكّر طريقة العرض
+
+اختر **الأصل والترجمة** أو **الترجمة فقط** من قائمة **العرض**. يُحفَظ اختيارك تلقائيًا على هذا الجهاز ويُطبّق على الترجمات الجديدة والمستعادة حتى بعد إغلاق المتصفح. لا يتطلب تغيير العرض طلب ترجمة جديدًا. يحتفظ وضع القراءة باختياره المستقل.
 
 ## الترجمة بنقرة واحدة
 
@@ -189,7 +195,7 @@ npm run browser
 npm run package
 ```
 
-يمكن تجاوز تنزيل Chromium بتعيين `CHROMIUM_PATH` لمسار تنفيذي كامل يدعم تحميل الإضافات. يبني أمر المتصفح الإضافة ويشغّل Playwright بملفات مستخدمين مؤقتة. ينتج أمر الحزم ملف `.output/ai-translator-extension-0.5.2-chrome.zip`. أعد تشغيل مصفوفة النقل وحدها بعد البناء بأمر `npx playwright test tests/browser/transfer.spec.ts`.
+يمكن تجاوز تنزيل Chromium بتعيين `CHROMIUM_PATH` لمسار تنفيذي كامل يدعم تحميل الإضافات. يبني أمر المتصفح الإضافة ويشغّل Playwright بملفات مستخدمين مؤقتة. ينتج أمر الحزم ملف `.output/ai-translator-extension-0.5.3-chrome.zip`. أعد تشغيل مصفوفة النقل وحدها بعد البناء بأمر `npx playwright test tests/browser/transfer.spec.ts`.
 
 - **خدمة جديدة** — للواجهات المتوافقة يكفي إعداد العنوان والنموذج والترويسات. لصيغة جديدة وسّع المخطط ونوع الاتصال في [config.ts](src/core/config.ts) ومحدّد الصيغة في [الإعدادات](entrypoints/options/index.html). أضف ترميز الطلب وفك الرد في [protocol.ts](src/providers/protocol.ts)، وراجع [الترويسات](src/core/headers.ts) ومعاينتها. أبقِ الإرسال في [بوابة النقل](src/platform/transport.ts). اختبر الرد الناقص وتغيير الوجهة وإعادة الربط والتصدير.
 - **قاعدة جديدة** — عدّل المخطط و`resolve` في [config.ts](src/core/config.ts). احفظ أولوية الحظر ثم التبويب فالمضيف فالمستخدم فالافتراضيات. حدّث واجهة الضبط ورسائلها، وأضف حالات للحدود والتعارض والتراجع في [اختبارات الوحدة](tests/unit) وتجربة فعلية في [اختبارات المتصفح](tests/browser). لا تعدّل `generated.cjs` يدويًا.

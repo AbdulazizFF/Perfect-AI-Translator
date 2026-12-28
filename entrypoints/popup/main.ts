@@ -88,7 +88,8 @@ field('reader').onclick = () =>
   })
 field('settings').onclick = () => chrome.runtime.openOptionsPage()
 run(async () => {
-  const { fastPreference, smartDirection } = await chrome.storage.local.get([
+  const { fastPreference, smartDirection, translationOnly } = await chrome.storage.local.get([
+    'translationOnly',
     'fastPreference',
     'smartDirection',
   ])
@@ -169,12 +170,15 @@ run(async () => {
         }
       })
   }
+  const only = typeof translationOnly === 'boolean' ? translationOnly : data.state?.only ?? false
+  view.value = only ? 'only' : 'both'
+  if (data.state && data.state.only !== only) await call({ kind: 'view', only })
   field('panel').hidden = false
   field('extras').hidden = field('reader').hidden = false
   target.value = data.preferences.target
   profile.value = data.preferences.profile
   if (data.state) {
-    const { id, reading, only, warning, attempts, completed } = data.state
+    const { id, reading, warning, attempts, completed } = data.state
     paused = !!data.state.paused
     active(id)
     field('usage').hidden = !data.state.usage.length
@@ -187,7 +191,6 @@ run(async () => {
         })
         .join(' / ') + t(' · التكلفة غير معروفة')
     profile.value = data.state.profile ?? profile.value
-    view.value = only ? 'only' : 'both'
     if (reading) {
       scope.value = reading.scope
       language.value = reading.source ?? ''
@@ -336,7 +339,9 @@ scope.onchange = () => {
 }
 view.onchange = () =>
   run(async () => {
-    await call({ kind: 'view', only: view.value === 'only' })
+    const only = view.value === 'only'
+    await chrome.storage.local.set({ translationOnly: only })
+    await call({ kind: 'view', only })
   })
 field('stop').onclick = () =>
   run(async () => {

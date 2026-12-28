@@ -857,8 +857,12 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
     }
     try {
       if (job.memory && job.reading.scope === 'page' && !job.segment.article) {
-        if (replay) await reader(tabId, job.documentId, { kind: 'view', only: replay.only })
-        else {
+        if (replay) {
+          // A display change can be newer than the cached page or session.
+          const { translationOnly } = await chrome.storage.local.get('translationOnly')
+          const only = typeof translationOnly === 'boolean' ? translationOnly : replay.only
+          await reader(tabId, job.documentId, { kind: 'view', only })
+        } else {
           const { only } = await reader(tabId, job.documentId, { kind: 'state' })
           job.controller.signal.throwIfAborted()
           const resume: Replay = {

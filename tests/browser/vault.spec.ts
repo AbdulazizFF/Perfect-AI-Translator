@@ -387,6 +387,8 @@ for (const migrate of [false, true]) {
             await popup.goto(new URL('/popup.html', worker.url()).href)
             await expect(popup.locator('#panel')).toBeVisible()
             if (restart || !migrate) await expect(popup.locator('#vault')).toBeHidden()
+            await expect(popup.locator('#view')).toHaveValue(restart ? 'only' : 'both')
+            if (!restart) await popup.selectOption('#view', 'only')
             await popup.selectOption('#scope', 'passage')
             await popup.click('#go', { force: true })
             await expect(popup.locator('#review')).toBeVisible()
