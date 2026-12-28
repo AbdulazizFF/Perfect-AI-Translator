@@ -3,7 +3,8 @@ import { cpSync, readFileSync, writeFileSync } from 'node:fs'
 import { once } from 'node:events'
 import { createServer, type ServerResponse } from 'node:http'
 
-async function launch(info: TestInfo) {
+// Single-row fixtures return plain text. Batch fixtures use the unconfigured defaults.
+async function launch(info: TestInfo, batchSize: number | null = 1) {
   const headers: Record<string, string[] | undefined>[] = []
   const requests: { source: string; system: string; input: string }[] = []
   let respond = (res: ServerResponse) =>
@@ -46,14 +47,19 @@ async function launch(info: TestInfo) {
   context.on('weberror', (e) => errors.push(e.error().message))
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
   await worker.evaluate(
-    (endpoint) =>
+    ({ endpoint, batchSize }) =>
       chrome.storage.local.set({
         config: {
-          active: { version: 1, user: {}, hosts: {}, connection: { endpoint, model: 'small' } },
+          active: {
+            version: 1,
+            user: batchSize ? { batchSize } : {},
+            hosts: {},
+            connection: { endpoint, model: 'small' },
+          },
           revision: 1,
         },
       }),
-    url + '/api',
+    { endpoint: url + '/api', batchSize },
   )
   const popup = await context.newPage()
   await popup.goto(worker.url().replace('background.js', 'popup.html'))
@@ -246,8 +252,10 @@ test('document budget includes refused requests and survives profile changes', a
     await expect(page.locator('[data-ai-translation]')).toHaveCount(29)
     await expand(popup, 'preferences')
     await popup.selectOption('#profile', 'economy')
-    await approve(popup)
-    await expect(popup.locator('#status')).toContainText('حد الصفحة')
+    await popup.click('#direct', { force: true })
+    await expect(popup.locator('#go')).toHaveText('متابعة بموافقة إضافية')
+    await expect(popup.locator('#source')).toHaveText('The source 29')
+    await popup.click('#cancel')
     expect(requests).toHaveLength(30)
   } finally {
     await close()
@@ -1060,7 +1068,7 @@ test('glossary uses full word boundaries across source limits and previews exact
 })
 
 test('fast page shows the first verified batch before the second response without adding table columns', async ({}, info) => {
-  const { popup, page, requests, worker, setResponse, close } = await launch(info)
+  const { popup, page, requests, worker, setResponse, close } = await launch(info, null)
   try {
     await worker.evaluate(async () => {
       const config = (await chrome.storage.local.get('config')).config as any
@@ -1718,6 +1726,75 @@ test('opted-in site reuses encrypted page in a fresh tab without session state o
     await popup.reload()
     await expect(popup.locator('#memoryBadge')).toContainText('من الذاكرة 1')
     expect(requests).toHaveLength(1)
+  } finally {
+    await close()
+  }
+})
+
+test('single-row mode resumes a normal page after 30 attempts without repeating completed rows', async ({}, info) => {
+  const { popup, page, worker, requests, close } = await launch(info, null)
+  try {
+    await worker.evaluate(async () => {
+      const config = (await chrome.storage.local.get('config')).config as any
+      config.active.connection.model = 'gpt-4.1-mini'
+      await chrome.storage.local.set({ config, fastPreference: false })
+    })
+    await page.evaluate(() => {
+      document.body.innerHTML = Array.from(
+        { length: 32 },
+        (_, i) => '<p>Unique paragraph ' + i + '</p>',
+      ).join('')
+    })
+    await popup.reload()
+    await popup.selectOption('#view', 'only')
+    await popup.click('#direct', { force: true })
+    await expect(popup.locator('#status')).toContainText('حد الصفحة', { timeout: 15000 })
+    const rows = page.locator('[data-ai-translation]')
+    await expect(rows).toHaveCount(30)
+    await popup.reload()
+    await expect(popup.locator('#direct')).toHaveText('معاينة الباقي')
+    await popup.click('#direct', { force: true })
+    await expect(popup.locator('#go')).toHaveText('متابعة بموافقة إضافية')
+    await expect(popup.locator('#source')).toHaveText('Unique paragraph 30')
+    await expect(rows).toHaveCount(30)
+    expect(requests).toHaveLength(30)
+    await popup.click('#go', { force: true })
+    await expect(rows).toHaveCount(32)
+    expect(requests.map((r) => r.source)).toEqual(
+      Array.from({ length: 32 }, (_, i) => 'Unique paragraph ' + i),
+    )
+  } finally {
+    await close()
+  }
+})
+
+test('an arbitrary model batches a long page by default and respects opting out', async ({}, info) => {
+  const { popup, page, requests, close, setResponse } = await launch(info, null)
+  try {
+    await page.evaluate(() => {
+      document.body.innerHTML = Array.from(
+        { length: 32 },
+        (_, i) => '<p>Unique paragraph ' + i + '</p>',
+      ).join('')
+    })
+    setResponse((res) => {
+      const { items } = JSON.parse(requests.at(-1)!.input)
+      const content = JSON.stringify(
+        items.map(({ id }: { id: number }) => ({ id, text: 'ترجمة ' + id })),
+      )
+      res.end(JSON.stringify({ choices: [{ message: { content } }] }))
+    })
+    await popup.reload()
+    await expect(popup.locator('#fast')).toBeChecked()
+    await popup.click('#direct', { force: true })
+    await expect(page.locator('[data-ai-translation]')).toHaveCount(32)
+    expect(requests.map((r) => JSON.parse(r.input).items.length)).toEqual([12, 12, 8])
+    await expand(popup, 'preferences')
+    await popup.uncheck('#fast')
+    await popup.click('#undo', { force: true })
+    await expect(page.locator('[data-ai-translation]')).toHaveCount(0)
+    await popup.reload()
+    await expect(popup.locator('#fast')).not.toBeChecked()
   } finally {
     await close()
   }

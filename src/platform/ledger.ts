@@ -1,6 +1,8 @@
 import { Problem } from '../core/config'
 import { firstResult, limit } from '../core/reader'
 
+export class PageLimit extends Problem {}
+
 interface Attempt {
   id: string
   profile: string
@@ -36,7 +38,7 @@ export async function reserve(
   await edit(documentId, (record) => {
     signal.throwIfAborted()
     if (record.attempts.length >= approvedOffset + Math.min(limit, maximum))
-      throw new Problem('وصلت إلى حد الصفحة (' + maximum + ' محاولة).')
+      throw new PageLimit('وصلت إلى حد الصفحة (' + maximum + ' محاولة).')
     delete record.warning
     record.attempts.push({ id, profile, pending: true, tokens: null })
   })

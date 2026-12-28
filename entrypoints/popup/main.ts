@@ -25,6 +25,13 @@ function displayTarget() {
   }
 }
 target.addEventListener('input', displayTarget)
+let paused = false
+function updateAction() {
+  direct.textContent =
+    paused && scope.value === 'page' && !retry.value && !field('force').checked
+      ? t('معاينة الباقي')
+      : t('ترجمة الآن')
+}
 let blocked = false
 let affected: HistoryRow[] | undefined
 let revision: number, approval: string | undefined
@@ -36,6 +43,7 @@ function reset() {
   field('summarize').checked = false
   field('review').hidden = field('cancel').hidden = true
   go.textContent = t('معاينة')
+  updateAction()
 }
 const language = field('language'),
   scope = field('scope'),
@@ -52,6 +60,8 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     message.kind === 'progress' &&
     message.id === running
   ) {
+    paused = !!message.paused
+    updateAction()
     if (!field('forceRow').hidden) memoryBadge(message.cached, message.completed)
     field('status').textContent = translatedMessage(message.message)
     if (!message.running) active()
@@ -91,6 +101,7 @@ run(async () => {
     origin?: string
     memory: boolean
     state?: {
+      paused?: boolean
       cached?: number
       partial?: boolean
       id?: string
@@ -164,6 +175,7 @@ run(async () => {
   profile.value = data.preferences.profile
   if (data.state) {
     const { id, reading, only, warning, attempts, completed } = data.state
+    paused = !!data.state.paused
     active(id)
     field('usage').hidden = !data.state.usage.length
     field('usage').textContent =
@@ -193,13 +205,16 @@ run(async () => {
         (data.state.tokens ?? t('غير مقاسة'))
   }
   displayTarget()
+  updateAction()
   field('siteTools').hidden = !data.host || !data.site
   field('url').textContent = data.connection.endpoint
   field('model').textContent = field('model').title = data.connection.model
   field('fastRow').hidden = scope.value !== 'page'
   field('fast').checked =
     data.state?.reading?.fast ??
-    (typeof fastPreference === 'boolean' ? fastPreference : /deepseek/i.test(data.connection.model))
+    (typeof fastPreference === 'boolean'
+      ? fastPreference
+      : data.preferences.batchSize === undefined && data.preferences.sourceLimit === undefined)
   const host = data.host
   if (host && data.site) {
     field('site').hidden = false
@@ -296,7 +311,7 @@ async function history() {
     }
   }
   retry.onchange = choose
-  const preferred = rows.find((row) => row.preferred)
+  const preferred = !paused && rows.find((row) => row.preferred)
   if (preferred) {
     retry.value = preferred.key
     field('history').setAttribute('open', '')
@@ -342,6 +357,7 @@ document.onkeydown = (event) => {
 }
 field('undo').onclick = () =>
   run(async () => {
+    paused = false
     reset()
     active()
     await call({ kind: 'restore' })
@@ -362,6 +378,7 @@ document.addEventListener(
 )
 
 async function translate(id: string, summarize: boolean) {
+  paused = false
   field('force').checked = false
   field('undo').hidden = false
   reset()

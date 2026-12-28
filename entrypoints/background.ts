@@ -26,7 +26,7 @@ import {
   type Segment,
 } from '../src/core/plan'
 import { languageTag, limit, retryOnce, unknownOutcome, type Reading } from '../src/core/reader'
-import { ledger, recordResult, reserve, withSlot } from '../src/platform/ledger'
+import { PageLimit, ledger, recordResult, reserve, withSlot } from '../src/platform/ledger'
 import type { Preferences, Connection } from '../src/core/config'
 import type { Access } from '../src/platform/vault'
 import { authorize, send } from '../src/platform/transport'
@@ -42,6 +42,15 @@ interface Replay {
   summarize: boolean
   only: boolean
 }
+interface PausedPage {
+  documentId: string
+  reading: Reading
+  profile: Preferences['profile']
+  message: string
+  completed: number
+  cached: number
+}
+const pauseKey = (tabId: number) => 'pausedPage:' + tabId
 const resumeKey = (tabId: number) => 'memoryTab:' + tabId
 const restoring = new Map<number, Replay>()
 interface Preview {
@@ -265,10 +274,11 @@ async function translate(job: Job, segment: Segment) {
   if (!job.controller.signal.aborted) progress(job, 'اكتملت ' + job.completed + ' · جارٍ الترجمة')
 }
 
-function progress(job: Job, message: string) {
+function progress(job: Job, message: string, paused = false) {
   void chrome.runtime
     .sendMessage({
       kind: 'progress',
+      paused,
       id: job.id,
       message,
       cached: job.cached,
@@ -341,12 +351,21 @@ async function pump(job: Job, first?: Segment) {
       if (jobs.get(job.tabId) !== job) return
       stop(job.tabId)
       const message = error instanceof Problem ? error.message : unknownOutcome
-      progress(
-        job,
-        job.reading.fast && message.includes('حد الصفحة')
-          ? message + ' عاين الباقي للموافقة على محاولات إضافية.'
-          : message,
-      )
+      const paused = error instanceof PageLimit && job.reading.scope === 'page'
+      const notice = paused ? message + ' عاين الباقي للموافقة على محاولات إضافية.' : message
+      if (paused) {
+        const { documentId, reading, completed, cached } = job
+        const saved: PausedPage = {
+          documentId,
+          reading,
+          completed,
+          cached,
+          profile: job.preferences.profile,
+          message: notice,
+        }
+        await chrome.storage.session.set({ [pauseKey(job.tabId)]: saved })
+      }
+      progress(job, notice, paused)
     }
     throw error
   } finally {
@@ -365,7 +384,11 @@ async function state(tabId: number) {
     { documentId: string; count: number; partial: boolean } | undefined
   const record = await ledger(documentId)
   const job = jobs.get(tabId)
+  const saved = (await chrome.storage.session.get(pauseKey(tabId)))[pauseKey(tabId)] as
+    PausedPage | undefined
+  const paused = !job && saved?.documentId === documentId ? saved : undefined
   const warning =
+    paused?.message ??
     record.warning ??
     (record.attempts.at(-1)?.pending && !job
       ? 'توقّف عامل الإضافة أثناء الطلب. ' + unknownOutcome
@@ -380,13 +403,15 @@ async function state(tabId: number) {
   })
   return {
     id: job?.id,
-    reading: job?.reading,
-    profile: job?.preferences.profile,
+    paused: !!paused,
+    reading: job?.reading ?? paused?.reading,
+    profile: job?.preferences.profile ?? paused?.profile,
     only: current.only,
     warning,
     attempts: record.attempts.length,
-    completed: job?.completed,
-    cached: job?.cached ?? (hits?.documentId === documentId ? hits.count : undefined),
+    completed: job?.completed ?? paused?.completed,
+    cached:
+      job?.cached ?? paused?.cached ?? (hits?.documentId === documentId ? hits.count : undefined),
     partial: !job && hits?.documentId === documentId && hits.partial,
     tokens: countTokens(record.attempts),
     usage,
@@ -603,6 +628,7 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
   if (replay && (replay.tabId !== tabId || restoring.get(tabId) !== replay)) throw changed
   if (!replay && ['stop', 'restore', 'preview'].includes(command.kind)) {
     restoring.delete(tabId)
+    if (command.kind !== 'preview') await chrome.storage.session.remove(pauseKey(tabId))
     await chrome.storage.session.remove([resumeKey(tabId), 'memoryHits:' + tabId])
   }
   if (command.kind === 'direction') {
@@ -737,7 +763,7 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
     const spent = (await ledger(documentId)).attempts.length
     const maximum = preferences.requestLimit ?? limit
     // Only a new, explicitly labelled confirmation can approve another bounded run.
-    const approvedOffset = reading.fast && spent >= maximum ? spent : 0
+    const approvedOffset = reading.scope === 'page' && !replay && spent >= maximum ? spent : 0
     if (replay && restoring.get(tabId) !== replay) throw changed
     const segment: Segment | null = await reader(tabId, documentId, {
       kind: 'scan',
@@ -748,7 +774,7 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
       ),
       smart: (await chrome.storage.local.get('smartDirection')).smartDirection === true,
       retry: command.retry,
-      resume: approvedOffset > 0,
+      resume: approvedOffset > 0 && !command.force,
       batchSize: reading.scope === 'page' ? (preferences.batchSize ?? 1) : 1,
       sourceLimit: sourceCap(preferences),
       id,
@@ -824,6 +850,7 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
       summarize: command.summarize === true && !!pending.summaryInput,
     }
     jobs.set(tabId, job)
+    void chrome.storage.session.remove(pauseKey(tabId))
     if ((await activePage().catch(() => null))?.tabId !== tabId) {
       if (jobs.get(tabId) === job) stop(tabId)
       throw changed
@@ -937,6 +964,7 @@ export default defineBackground(() => {
     stop(tabId)
     void chrome.storage.session.remove([
       'readerTab:' + tabId,
+      pauseKey(tabId),
       resumeKey(tabId),
       'memoryHits:' + tabId,
     ])
