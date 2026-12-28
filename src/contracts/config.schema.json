@@ -11,6 +11,7 @@
       "required": ["endpoint", "model"],
       "properties": {
         "headers": { "type": "array", "items": { "$ref": "#/$defs/header" } },
+        "reasoningEffort": { "enum": ["none", "low", "medium", "high", "xhigh", "max"] },
         "adapter": { "enum": ["openai-chat", "claude-messages", "openai-responses"] },
         "endpoint": { "type": "string", "pattern": "^https?://" },
         "model": { "type": "string", "pattern": "^\\S(?:[^\\r\\n]*\\S)?$" }

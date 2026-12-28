@@ -32,6 +32,10 @@ test('unmodified package starts the clock once across options and popup opens', 
     const options = await context.newPage()
     await options.goto(base + '/options.html')
     await expect(options.locator('#test')).toBeEnabled()
+    await expect(options.locator('#provider')).toHaveValue('openai')
+    await expect(options.locator('#model')).toHaveValue('gpt-6-luna')
+    await expect(options.locator('#reasoningEffort')).toHaveValue('none')
+    await options.selectOption('#provider', 'custom')
     await options.fill('#url', 'http://127.1:8080/foo')
     await options.fill('#model', 'test')
     await options.click('#test', { force: true })
@@ -67,6 +71,7 @@ test('approved endpoint gets only one reviewed passage, with no private fields',
     const options = await context.newPage()
     await options.goto(extension + '/options.html')
     await expect(options.locator('#test')).toBeEnabled()
+    await options.selectOption('#provider', 'custom')
     await options.fill('#url', base + '/my/custom?version=1')
     await options.fill('#model', 'custom/model')
     await options.click('#test', { force: true })
@@ -216,6 +221,12 @@ test('provider presets are local drafts, with no secret reuse or implicit grants
     await expect(provider).toHaveValue('openai')
     await expect(options.locator('#model')).toHaveValue('my-model')
     await expect(options.locator('#auth')).toHaveValue('saved')
+    await expect(options.locator('#reasoningEffort')).toHaveValue('')
+    await options.fill('#model', 'gpt-6-luna')
+    await expect(options.locator('#reasoningEffort')).toHaveValue('none')
+    await expect(options.locator('#auth')).toHaveValue('saved')
+    await options.selectOption('#reasoningEffort', '')
+    await expect(options.locator('#reasoningEffort')).toHaveValue('')
     await options.click('#custom summary')
     await options.fill('.secret', 'draft-secret')
     await options.selectOption('#auth', 'new')
@@ -246,7 +257,7 @@ test('provider presets are local drafts, with no secret reuse or implicit grants
       ['perplexity', 'https://api.perplexity.ai/chat/completions', 'sonar'],
       ['lmstudio', 'http://127.0.0.1:1234/v1/chat/completions', ''],
       ['ollama', 'http://127.0.0.1:11434/v1/chat/completions', 'llama3.2'],
-      ['openai', 'https://api.openai.com/v1/chat/completions', 'gpt-4.1-mini'],
+      ['openai', 'https://api.openai.com/v1/chat/completions', 'gpt-6-luna'],
       ['custom', '', ''],
     ] as const) {
       await provider.selectOption(id)
@@ -260,6 +271,8 @@ test('provider presets are local drafts, with no secret reuse or implicit grants
       await expect(options.locator('#adapter')).toHaveValue(
         id === 'grok' ? 'openai-responses' : id === 'anthropic' ? 'claude-messages' : 'openai-chat',
       )
+      await expect(options.locator('#reasoningEffort')).toHaveValue(id === 'openai' ? 'none' : '')
+      if (id === 'anthropic') await expect(options.locator('#effortRow')).toBeHidden()
       if (id === 'zai') {
         await options.click('#test')
         await expect(options.locator('#status')).toContainText('معرّف النموذج')

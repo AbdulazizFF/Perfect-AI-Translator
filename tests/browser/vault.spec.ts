@@ -98,6 +98,7 @@ test('TLS probes, page translations, restart, lock, endpoint changes, redirects 
     await worker.evaluate((t) => {
       Date.now = () => t
     }, start + 120000)
+    await options.selectOption('#provider', 'custom')
     await options.fill('#url', a.url + '/one?v=1')
     await options.fill('#model', 'small')
     await options.selectOption('#auth', 'new')
@@ -353,8 +354,10 @@ for (const migrate of [false, true]) {
               await worker.evaluate(() =>
                 chrome.storage.local.set({ memory: { enabled: true, days: 30 } }),
               )
+              await options.selectOption('#provider', 'custom')
               await options.fill('#url', api.url + '/local')
               await options.fill('#model', 'small')
+              await options.selectOption('#reasoningEffort', 'low')
               await options.selectOption('#auth', 'new')
               await expect(options.locator('#password')).toBeHidden()
               if (migrate) {
@@ -365,6 +368,13 @@ for (const migrate of [false, true]) {
               await options.fill('#token', token)
               await options.click('#test')
               await expect(options.locator('#status')).toContainText('نجح')
+            }
+            if (restart) {
+              await expect(options.locator('#auth')).toHaveValue('saved')
+              await expect(options.locator('#model')).toHaveValue('small')
+              await expect(options.locator('#reasoningEffort')).toHaveValue('low')
+              await expect(options.locator('#savedConnection')).toBeVisible()
+              await expect(options.locator('#token')).toHaveValue('')
             }
             if (restart || !migrate) {
               await expect(options.locator('#vaultState')).toContainText('محفوظ على هذا الجهاز')

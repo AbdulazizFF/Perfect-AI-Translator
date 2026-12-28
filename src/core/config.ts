@@ -8,6 +8,7 @@ export interface Connection {
   adapter?: 'openai-chat' | 'claude-messages' | 'openai-responses'
   endpoint: string
   model: string
+  reasoningEffort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
   headers?: Header[]
   binding?: string
 }

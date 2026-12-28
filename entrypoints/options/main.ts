@@ -43,6 +43,15 @@ function clearSecrets() {
   for (const id of ['password', 'confirmation', 'token']) field(id).value = ''
 }
 const provider = field('provider')
+const effort = field('reasoningEffort')
+const openAI = providers.find((p) => p.id === 'openai')!
+function suggestEffort() {
+  const official =
+    url.value.trim() === openAI.endpoint ||
+    url.value.trim() === 'https://api.openai.com/v1/responses'
+  effort.value = official && model.value.trim() === openAI.model ? openAI.reasoningEffort! : ''
+}
+model.oninput = suggestEffort
 const protocol = document.querySelector<HTMLDetailsElement>('#protocol')!
 const groups = new Map<string, HTMLOptGroupElement>()
 for (const item of providers) {
@@ -83,6 +92,7 @@ function describeProvider() {
 function customEndpoint() {
   clearSecrets()
   provider.value = 'custom'
+  suggestEffort()
   field('revert').hidden = !state?.active.connection
   describeProvider()
   updateAuthLabel()
@@ -101,6 +111,7 @@ provider.onchange = () => {
   adapter.value = selected?.adapter ?? 'openai-chat'
   url.value = selected?.endpoint ?? ''
   model.value = selected?.model ?? ''
+  effort.value = selected?.reasoningEffort ?? ''
   auth.value = selected && !selected.local ? 'new' : 'none'
   editor.load(selected)
   protocol.open = !selected
@@ -113,6 +124,10 @@ provider.onchange = () => {
 field('revert').onclick = () =>
   run(async () => loadSettings(await call<Snapshot>({ kind: 'settings' })))
 function render() {
+  field('savedConnection').hidden =
+    auth.value !== 'saved' ||
+    url.value !== state?.active.connection?.endpoint ||
+    adapter.value !== (state?.active.connection?.adapter ?? 'openai-chat')
   const { headers, secrets } = editor.read()
   auth.disabled = headers.some(isManual)
   if (auth.disabled) {
@@ -123,6 +138,7 @@ function render() {
   field('vault').hidden = !protectedConnection
   const preview = new Map([['content-type', 'application/json']])
   const claude = adapter.value === 'claude-messages'
+  field('effortRow').hidden = claude
   if (claude) preview.set('anthropic-version', '2023-06-01')
   if (auth.value !== 'none') preview.set(claude ? 'x-api-key' : 'authorization', '••••')
   for (const row of headers)
@@ -186,12 +202,18 @@ async function loadSettings(next: Snapshot) {
         (p) => p.endpoint === connection.endpoint && (p.adapter ?? 'openai-chat') === adapter.value,
       )?.id ?? 'custom')
     : ''
-  protocol.open = !connection || provider.value === 'custom' || !!state.needsApproval
+  protocol.open = provider.value === 'custom' || !!state.needsApproval
   describeProvider()
   updateAuthLabel()
   await refresh()
   url.value = state.active.connection?.endpoint ?? ''
-  model.value = state.active.connection?.model ?? ''
+  model.value = connection?.model ?? ''
+  effort.value = connection?.reasoningEffort ?? ''
+  if (!connection) {
+    provider.value = openAI.id
+    provider.dispatchEvent(new Event('change'))
+  }
+  render()
   tune(resolve(state.active, ''))
   field('tune').disabled = false
   preview()
@@ -216,6 +238,8 @@ test.onclick = () =>
       const connection: Connection = { endpoint: url.value, model: model.value }
       if (adapter.value !== 'openai-chat')
         connection.adapter = adapter.value as Connection['adapter']
+      if (connection.adapter !== 'claude-messages' && effort.value)
+        connection.reasoningEffort = effort.value as Connection['reasoningEffort']
       const { headers, secrets } = editor.read()
       if (headers.length) connection.headers = headers
       editor.validate(connection)

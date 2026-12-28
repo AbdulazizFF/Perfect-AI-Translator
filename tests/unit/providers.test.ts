@@ -62,3 +62,30 @@ test('messages and responses use separate instruction and text fields', () => {
     }),
   ).toThrow()
 })
+
+test('reasoning effort is portable and adapter-specific for probes and translations', () => {
+  for (const effort of ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const) {
+    const c = { endpoint: connection.endpoint, model: 'gpt-6-luna', reasoningEffort: effort }
+    expect(portable({ ...initial.active, connection: c }).connection).toEqual(c)
+    for (const part of [undefined, sample]) {
+      const chat = requestBody(c, part)
+      expect(chat).toMatchObject({ reasoning_effort: effort })
+      expect(chat).not.toHaveProperty('reasoning')
+      const response = requestBody({ ...c, adapter: 'openai-responses' }, part)
+      expect(response).toMatchObject({ reasoning: { effort } })
+      expect(response).not.toHaveProperty('reasoning_effort')
+      expect(requestBody({ ...connection, reasoningEffort: effort }, part)).toEqual(
+        requestBody(connection, part),
+      )
+    }
+  }
+  expect(requestBody({ endpoint: connection.endpoint, model: 'gpt-6-luna' })).not.toHaveProperty(
+    'reasoning_effort',
+  )
+  expect(() =>
+    portable({
+      ...initial.active,
+      connection: { ...connection, reasoningEffort: 'invalid' as never },
+    }),
+  ).toThrow()
+})

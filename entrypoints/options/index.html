@@ -35,11 +35,13 @@
               <path d="M9 3v4m6-4v4M6 7h12v4a6 6 0 0 1-12 0zM12 17v4" /></svg
             >اتصال الترجمة
           </h2>
+          <small id="savedConnection" hidden>اتصالك محفوظ على هذا الجهاز. يمكنك تغيير النموذج واستخدام المفتاح المحفوظ للوجهة نفسها.</small>
           <label for="provider">مزوّد الخدمة</label>
           <select id="provider" disabled>
             <option disabled value="">اختر مزوّدًا أو أدخل الاتصال يدويًا</option>
             <option value="custom">اتصال مخصّص</option>
           </select>
+            <button id="revert" hidden>العودة إلى الاتصال المحفوظ</button>
           <div class="pair">
             <div>
               <label for="model">معرّف النموذج</label>
@@ -53,6 +55,19 @@
                 <option value="deep">موسّع</option>
               </select>
             </div>
+          </div>
+          <div id="effortRow">
+            <label for="reasoningEffort">مستوى التفكير</label>
+            <select id="reasoningEffort" aria-describedby="effortHint">
+              <option value="">تلقائي · إعداد المزوّد</option>
+              <option value="none">بدون تفكير إضافي · none</option>
+              <option value="low">منخفض · low</option>
+              <option value="medium">متوسط · medium</option>
+              <option value="high">مرتفع · high</option>
+              <option value="xhigh">مرتفع جدًا · xhigh</option>
+              <option value="max">أقصى مستوى · max</option>
+            </select>
+            <small id="effortHint">تختلف المستويات حسب النموذج. اختر تلقائي لإرسال الطلب دون هذا الحقل.</small>
           </div>
           <small id="providerHint"></small>
           <label for="auth">طريقة المصادقة</label>
@@ -176,7 +191,6 @@
               المتابعة.
             </p>
             <button class="primary" id="test" disabled>اختبر الاتصال واحفظه</button>
-            <button id="revert" hidden>العودة إلى الاتصال المحفوظ</button>
           </div>
           <div class="card tools">
             <h2>

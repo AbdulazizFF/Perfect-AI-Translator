@@ -3,7 +3,7 @@ import type { Plan } from '../core/plan'
 import { Problem } from '../core/problem'
 import { chat, decode } from './openai-chat'
 
-export function requestBody({ adapter, model }: Connection, segment?: Plan) {
+export function requestBody({ adapter, model, reasoningEffort }: Connection, segment?: Plan) {
   const body = chat(model, segment)
   const instructions = body.messages.find((message) => message.role === 'system')?.content
   const user = body.messages.at(-1)!
@@ -11,9 +11,15 @@ export function requestBody({ adapter, model }: Connection, segment?: Plan) {
     case 'claude-messages':
       return { model, system: instructions, messages: [user], max_tokens: 4096 }
     case 'openai-responses':
-      return { model, instructions, input: user.content, store: false }
+      return {
+        model,
+        instructions,
+        input: user.content,
+        store: false,
+        ...(reasoningEffort && { reasoning: { effort: reasoningEffort } }),
+      }
     default:
-      return body
+      return reasoningEffort ? { ...body, reasoning_effort: reasoningEffort } : body
   }
 }
 interface Block {

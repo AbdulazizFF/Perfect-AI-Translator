@@ -1,7 +1,7 @@
 import { Problem, validateConfig, type Snapshot, type Config, type Connection } from './config'
 
 // Only public connection fields cross the device boundary. Never serialize a snapshot.
-function publicConnection({ endpoint, model, adapter, headers }: Connection) {
+function publicConnection({ endpoint, model, adapter, headers, reasoningEffort }: Connection) {
   const rows = headers
     ?.filter((row) => row.enabled !== false)
     .map(({ name, source, prefix, value, override }) => ({
@@ -11,7 +11,13 @@ function publicConnection({ endpoint, model, adapter, headers }: Connection) {
       ...(source === 'public' && { value }),
       ...(source === 'secret' && prefix && { prefix }),
     }))
-  return { endpoint, model, ...(adapter && { adapter }), ...(rows?.length && { headers: rows }) }
+  return {
+    endpoint,
+    model,
+    ...(adapter && { adapter }),
+    ...(reasoningEffort && { reasoningEffort }),
+    ...(rows?.length && { headers: rows }),
+  }
 }
 
 export function portable({ version, connection, hosts, user }: Config): Config {

@@ -1799,3 +1799,27 @@ test('an arbitrary model batches a long page by default and respects opting out'
     await close()
   }
 })
+
+test('reasoning changes separate cached translations without changing the model', async ({}, info) => {
+  const { popup, worker, page, requests, close } = await launch(info)
+  try {
+    for (const [index, effort] of ['none', 'high', 'none'].entries()) {
+      await worker.evaluate(async (value) => {
+        const config = (await chrome.storage.local.get('config')).config as any
+        config.active.connection.reasoningEffort = value
+        config.revision++
+        await chrome.storage.local.set({ config })
+      }, effort)
+      await popup.reload()
+      await popup.selectOption('#scope', 'passage')
+      await popup.click('#direct', { force: true })
+      await expect(page.locator('[data-ai-translation]')).toHaveText('ترجمة')
+      await expect(popup.locator('#direct')).toBeEnabled()
+      expect(requests).toHaveLength(Math.min(index + 1, 2))
+      await popup.click('#undo', { force: true })
+      await expect(page.locator('[data-ai-translation]')).toHaveCount(0)
+    }
+  } finally {
+    await close()
+  }
+})
