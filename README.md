@@ -2,26 +2,53 @@
 
 # Perfect AI Translator
 
-**Private preview** · [Download the Chromium ZIP](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.4.2/Perfect-AI-Translator-0.4.2-chrome.zip)
+إضافة لترجمة صفحات الويب باستخدام نموذج الذكاء الاصطناعي الذي تختاره، مع وضع قراءة وذاكرة ترجمة محلية مشفّرة.
 
-Extract the ZIP, enable Developer mode in Chrome or Brave extensions, and choose **Load unpacked**. Select the folder containing `manifest.json`. Connect your own model and try a short public article. The extension saves your key locally by default and sends approved text to your provider. Never include keys or private page content in bug reports.
+**نسخة تجريبية خاصة · v0.5.2**
 
-**نسخة تجريبية خاصة** · [تنزيل الإضافة](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.4.2/Perfect-AI-Translator-0.4.2-chrome.zip)
+[تنزيل الإضافة الجاهزة لمتصفحات Chromium](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.2/Perfect-AI-Translator-0.5.2-chrome.zip) · [صفحة الإصدار](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.2) · [English instructions](#english)
 
-جرّب ترجمة فقرة من مقال عام ثم افتح وضع القراءة. للإبلاغ عن مشكلة، أرفق اسم المتصفح والنموذج وخطوات تكرار المشكلة في [بلاغ جديد](https://github.com/AbdulazizFF/Perfect-AI-Translator/issues/new). احذف مفاتيح الاتصال والمحتوى الخاص من الصور والبلاغات.
+سجّل الدخول بحساب GitHub المدعو إلى المستودع. اختر `Perfect-AI-Translator-0.5.2-chrome.zip` من **Assets**. خيارا **Code → Download ZIP** و**Source code (zip)** ينزّلان ملفات التطوير، وقد تظهر رسالة «ملف Manifest غير موجود» عند محاولة تحميلها.
 
-إضافة محلية لمتصفحات Chromium بصيغة Manifest V3. اختر النموذج وخادم الترجمة، ثم ترجم صفحة HTML أو أول فقرة أو تحديدًا. تستطيع إبقاء الأصل بجوار الترجمة أو استعادته لاحقًا. تحتاج الترجمة الفعلية إلى خدمة متوافقة أو نموذج تشغّله محليًا.
+## التثبيت لأول مرة
 
-## التثبيت من الحزمة
+1. فكّ ضغط الحزمة في مجلد دائم مثل `Perfect-AI-Translator`. احتفظ بالمجلد في مكانه بعد التثبيت.
+2. افتح `brave://extensions` في Brave أو `chrome://extensions` في Chrome وفعّل **وضع المطوّر**.
+3. اختر **تحميل إضافة بدون حزمة** (Load unpacked) وحدّد المجلد الذي تجد فيه `manifest.json` و`background.js` مباشرة. إن رأيت مجلدًا آخر فقط، فافتحه أولًا.
+4. افتح مقالًا عامًا واضغط أيقونة الإضافة ثم **إعداد اتصال**. اختر المزوّد والنموذج وأدخل مفتاحك إذا لزم، ثم اضغط **اختبر الاتصال واحفظه**. انتظر رسالة النجاح قبل إغلاق الإعدادات.
+5. ارجع إلى المقال واختر **معاينة** لمراجعة النص أو **ترجمة الآن** للإرسال مباشرة. قد يحتسب المزوّد رسومًا للفحص والترجمة.
 
-1. فك ضغط `Perfect-AI-Translator-0.4.2-chrome.zip` في مجلد دائم. إذا بنيت المشروع محليًا فاستخدم مجلد `.output/chrome-mv3` مباشرة.
-2. افتح `chrome://extensions`، وفعّل **وضع المطوّر** ثم اختر **تحميل إضافة بدون حزمة** (Load unpacked).
-3. اختر المجلد الذي يحتوي مباشرة على `manifest.json`. ثبّت أيقونة **Perfect AI Translator** في شريط المتصفح.
-4. افتح مقالًا عاديًا واضغط الأيقونة ثم **إعداد اتصال**. لا تعمل الترجمة على صفحات إعدادات المتصفح. إذا عدّلت ملفات البناء، أعد تحميل الإضافة من صفحة الإضافات وحدّث المقال.
+## التحديث دون فقدان الإعدادات
 
-### التحديث مع الاحتفاظ بالاتصال
+> **لا تضغط «إزالة» ولا تحمّل نسخة ثانية من مجلد جديد.** احتفظ بملف المتصفح الشخصي نفسه وبالمجلد الذي ثبّت منه الإضافة أول مرة. إزالة الإضافة تمسح بياناتها المحلية، وملف تصدير JSON لا يحتوي على مفتاح الخدمة.
 
-أغلق نافذة الإضافة، وفك ملفات الإصدار الجديد داخل المجلد الدائم نفسه، ثم اضغط إعادة تحميل في صفحة الإضافات وحدّث المقال. لا تزل الإضافة. استخدم ملف المتصفح نفسه. يُحفظ الاتصال بعد نجاح «اختبر الاتصال واحفظه». لا يتضمن تصدير JSON المفتاح. إذا فتحت إعدادات مزوّد مختلف بالخطأ، اختر «العودة إلى الاتصال المحفوظ» قبل حفظ أي تغيير.
+1. افتح صفحة الإضافات وحدّد بطاقة **Perfect AI Translator**. إذا نسيت المجلد، راجع مسار التحميل في **التفاصيل** قبل المتابعة. أغلق نافذة الإضافة وصفحة إعداداتها.
+2. فكّ الحزمة الجديدة في مجلد مؤقت. انسخ **محتويات** المجلد الذي يحتوي على `manifest.json` إلى مجلد التثبيت الأصلي، ووافق على استبدال الملفات. يجب أن يحلّ `manifest.json` الجديد محل القديم في المسار نفسه.
+3. في صفحة الإضافات، فعّل وضع المطوّر ثم اضغط **إعادة تحميل ↻** على بطاقة الإضافة الحالية. تحقّق من ظهور الإصدار `0.5.2` ثم حدّث صفحات الويب المفتوحة.
+4. افتح الإعدادات وتحقّق من بقاء المزوّد والنموذج. إذا ظهرت عبارة **المفتاح المحفوظ لهذه الوجهة**، فلا حاجة لإعادة إدخاله. عند التبديل بالخطأ إلى مزوّد آخر، اختر **العودة إلى الاتصال المحفوظ** قبل الحفظ.
+
+إذا ظهرت شاشة الإعداد الأول بعد التحديث، تحقّق من أنك تستخدم ملف المتصفح الصحيح والنسخة الأصلية قبل إدخال أي مفتاح. إذا ظهرت رسالة «حقل غير معروف»، أعد تحميل الإضافة نفسها وأعد فتح إعداداتها.
+
+للمزيد راجع [دليل Chrome لتحميل الإضافة وإعادة تحميلها](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) و[كيفية حفظ البيانات المحلية](https://developer.chrome.com/docs/extensions/reference/api/storage).
+
+## English
+
+[Download the ready-to-install Chromium ZIP](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.2/Perfect-AI-Translator-0.5.2-chrome.zip) while signed in with your invited GitHub account. The **Code → Download ZIP** and **Source code** archives require a build.
+
+**First install**
+
+1. Extract the release ZIP to a permanent folder. Open `chrome://extensions` or `brave://extensions` and enable **Developer mode**.
+2. Choose **Load unpacked** and select the folder containing `manifest.json` and `background.js` directly.
+3. Open a public article, click the extension, choose **Set up connection**, enter your provider details and select **Test and save connection**. Wait for confirmation. Your provider may charge for tests and translations.
+
+**Update and keep your settings**
+
+1. Keep the same browser profile and installation folder. **Do not remove the extension.** Removal clears local data. Exported JSON excludes keys.
+2. Close the popup and settings. Extract the new ZIP separately, then copy the contents into the original installation folder. Replace the old files, keeping `manifest.json` at the same path.
+3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.2`, refresh open web pages and check the saved model. A saved key stays hidden.
+4. If setup opens again, check the original profile and installation path before entering credentials.
+
+[Report an issue](https://github.com/AbdulazizFF/Perfect-AI-Translator/issues/new) with your browser, model and steps to reproduce. Omit keys and private page content.
 
 ## الترجمة بنقرة واحدة
 
