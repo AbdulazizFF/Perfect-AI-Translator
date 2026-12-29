@@ -5,7 +5,7 @@ import type { siteState } from '../../src/core/config'
 import { glossary, selectPair } from './glossary'
 import { formatTerms, type Term } from '../../src/core/terms'
 import type { HistoryRow } from '../../src/contracts/messages'
-import type { Reading, Scope } from '../../src/core/reader'
+import type { Reading, Scope, RetryWait } from '../../src/core/reader'
 import { vaultControls } from '../../src/platform/vault-ui'
 import '../../src/theme.css'
 import { call, field, run } from '../../src/platform/ui'
@@ -49,7 +49,26 @@ const language = field('language'),
   scope = field('scope'),
   view = field('view')
 let running: string | undefined
+let countdown: number | undefined
+function showWait(wait?: RetryWait) {
+  window.clearInterval(countdown)
+  if (!wait) return
+  const tick = () => {
+    const seconds = Math.ceil((wait.until - Date.now()) / 1000)
+    if (seconds <= 0) {
+      window.clearInterval(countdown)
+      field('status').textContent = t('جارٍ الترجمة')
+      return
+    }
+    const reason = wait.status === 503 ? t('الخدمة غير متاحة مؤقتًا') : t('تجاوزت حدّ الطلبات')
+    field('status').textContent =
+      reason + ' (HTTP ' + wait.status + ') · ' + t('إعادة المحاولة خلال') + ' ' + seconds + t(' ثوانٍ')
+  }
+  countdown = window.setInterval(tick, 250)
+  tick()
+}
 function active(id?: string) {
+  showWait()
   running = id
   field('stop').hidden = !id
 }
@@ -64,6 +83,7 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     updateAction()
     if (!field('forceRow').hidden) memoryBadge(message.cached, message.completed)
     field('status').textContent = translatedMessage(message.message)
+    showWait(message.waiting)
     if (!message.running) active()
   }
 })
@@ -102,6 +122,7 @@ run(async () => {
     origin?: string
     memory: boolean
     state?: {
+      waiting?: RetryWait
       paused?: boolean
       cached?: number
       partial?: boolean
@@ -206,6 +227,7 @@ run(async () => {
         (data.preferences.requestLimit ?? 30) +
         t(' محاولة · رموز الإدخال ') +
         (data.state.tokens ?? t('غير مقاسة'))
+    showWait(data.state.waiting)
   }
   displayTarget()
   updateAction()
@@ -463,7 +485,7 @@ function start(instant: boolean) {
         active()
         await call({ kind: 'view', only: view.value === 'only' })
         // A new request budget and an optional summary always require explicit consent.
-        if (instant && !approvedOffset) return await translate(id, false)
+        if (instant && !approvedOffset && !paused) return await translate(id, false)
         direct.hidden = field('directHint').hidden = true
         go.classList.add('primary')
         field('summaryConsent').hidden = !summaryInput

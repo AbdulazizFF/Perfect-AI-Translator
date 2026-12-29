@@ -1,6 +1,6 @@
 {
   "name": "ai-translator-extension",
-  "version": "0.5.3",
+  "version": "0.5.5",
   "license": "MPL-2.0",
   "private": true,
   "type": "module",

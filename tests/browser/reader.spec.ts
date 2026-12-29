@@ -1834,3 +1834,128 @@ test('reasoning changes separate cached translations without changing the model'
     await close()
   }
 })
+
+test('translations stay upright under nested flips, rotations and conflicting site styles', async ({}, info) => {
+  const { page, popup, close, setResponse, requests } = await launch(info, null)
+  try {
+    const original = await page.evaluate(() => {
+      document.body.innerHTML = `
+        <style>
+          .result, .result h3 { transform: scaleY(-1) }
+          .turn, .turn p { rotate: 180deg }
+          td, td strong { scale: 1 -1 }
+          td strong { display: block }
+          .pair, .pair section { scale: 1 -1 }
+          .conflict > div { transform: rotate(180deg) !important; scale: -1 1 !important;
+            rotate: 90deg !important; position:absolute !important; writing-mode: vertical-rl !important }
+          .mirror, .mirror p { transform: rotateY(180deg) }
+        </style>
+        <article class="result"><a style="display:block" href="#article"><h3>Cooking eggs</h3></a></article>
+        <article class="turn"><p>How to boil an egg</p></article>
+        <article class="pair"><section><p>Serve with bread</p></section></article>
+        <article class="conflict"><p>Enjoy your meal</p></article>
+        <article class="mirror"><p>Another example</p></article>
+        <article><p>Normal paragraph</p></article>
+        <article><table><tr><td><strong>Egg sizes</strong></td></tr></table></article>`
+      return document.body.innerHTML
+    })
+    setResponse(res => {
+      const input = requests.at(-1)!.input
+      const content = input.startsWith('{')
+        ? JSON.stringify(JSON.parse(input).items.map(({ id }: { id: number }) => ({ id, text: 'ترجمة' })))
+        : 'ترجمة'
+      res.end(JSON.stringify({ choices: [{ message: { content } }] }))
+    })
+    await approve(popup)
+    const outputs = page.locator('[data-ai-translation]')
+    await expect(outputs).toHaveCount(7)
+    // Measure the actual screen axes, including transforms on all ancestors.
+    const axes = () => outputs.evaluateAll(nodes => nodes.map(node => {
+      const box = document.createElement('span')
+      box.style.cssText = 'display:inline-block;position:relative;width:20px;height:20px'
+      box.innerHTML = '<i style="position:absolute;left:0;top:0"></i><i style="position:absolute;left:10px;top:10px"></i>'
+      node.append(box)
+      const start = box.firstElementChild!.getBoundingClientRect()
+      const end = box.lastElementChild!.getBoundingClientRect()
+      box.remove()
+      return [Math.round(end.x - start.x), Math.round(end.y - start.y)]
+    }))
+    expect(await axes()).toEqual(Array(7).fill([10, 10]))
+    for (const output of await outputs.all()) {
+      await expect(output).toHaveCSS('writing-mode', 'horizontal-tb')
+      await expect(output).toHaveCSS('position', 'static')
+      expect(await output.evaluate(el => el.getBoundingClientRect().top >=
+        el.closest('article')!.querySelector('p,h3,strong')!.getBoundingClientRect().bottom - 1)).toBe(true)
+    }
+    await popup.selectOption('#view', 'only')
+    await expect(page.locator('h3')).toBeHidden()
+    await expect(page.locator('td strong')).toBeHidden()
+    expect(await axes()).toEqual(Array(7).fill([10, 10]))
+    await popup.selectOption('#view', 'both')
+    await expect(page.locator('td strong')).toBeVisible()
+    await popup.click('#undo', { force: true })
+    await expect(outputs).toHaveCount(0)
+    expect(await page.evaluate(() => document.body.innerHTML)).toBe(original)
+  } finally {
+    await close()
+  }
+})
+
+test('503 counts down across popup reopen and retries only the unfinished paragraph', async ({}, info) => {
+  const { popup, page, requests, setResponse, close } = await launch(info)
+  try {
+    await page.evaluate(() => document.body.innerHTML = '<p>The first</p><p>The second</p>')
+    setResponse(res => {
+      if (requests.length === 2) res.writeHead(503, { 'Retry-After': '2' }).end('private')
+      else res.end(JSON.stringify({ choices: [{ message: { content: 'ترجمة' } }] }))
+    })
+    await approve(popup)
+    await expect(popup.locator('#status')).toContainText('إعادة المحاولة خلال')
+    await popup.reload()
+    await expect(popup.locator('#status')).toContainText('HTTP 503')
+    await expect(page.locator('[data-ai-translation]')).toHaveCount(2)
+    expect(requests.map(r => r.source)).toEqual(['The first', 'The second', 'The second'])
+    await expect(popup.locator('#status')).not.toContainText('503')
+  } finally {
+    await close()
+  }
+})
+
+test('504 needs manual confirmation and keeps completed paragraphs without relying on memory', async ({}, info) => {
+  const { popup, page, requests, worker, setResponse, close } = await launch(info)
+  try {
+    await worker.evaluate(() => chrome.storage.local.set({ memory: { enabled: false, days: 30 } }))
+    await page.evaluate(() => document.body.innerHTML = '<p>The first</p><p>The second</p>')
+    setResponse(res => {
+      if (requests.length === 2) res.writeHead(504).end('private')
+      else res.end(JSON.stringify({ choices: [{ message: { content: 'ترجمة' } }] }))
+    })
+    await approve(popup)
+    await expect(popup.locator('#status')).toContainText('HTTP 504')
+    await expect(popup.locator('#status')).toContainText('احتُسب')
+    await expect(popup.locator('#direct')).toHaveText('معاينة الباقي')
+    await popup.click('#direct')
+    await expect(popup.locator('#source')).toHaveText('The second')
+    expect(requests).toHaveLength(2)
+    await popup.click('#go')
+    await expect(page.locator('[data-ai-translation]')).toHaveCount(2)
+    expect(requests.map(r => r.source)).toEqual(['The first', 'The second', 'The second'])
+  } finally {
+    await close()
+  }
+})
+
+test('stop during 503 backoff cancels the pending resend', async ({}, info) => {
+  const { popup, page, requests, setResponse, close } = await launch(info)
+  try {
+    setResponse(res => res.writeHead(503, { 'Retry-After': '1' }).end())
+    await approve(popup)
+    await expect(popup.locator('#status')).toContainText('إعادة المحاولة خلال')
+    await popup.click('#stop', { force: true })
+    await page.waitForTimeout(1300)
+    expect(requests).toHaveLength(1)
+    await expect(popup.locator('#status')).toContainText('توقفت الترجمة')
+  } finally {
+    await close()
+  }
+})

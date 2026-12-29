@@ -456,5 +456,15 @@
   "الذاكرة مفعّلة": "Memory on",
   "الذاكرة متوقفة": "Memory off",
   "ترجمة سريعة بدفعات متتابعة": "Fast translation in batches",
-  "يُرسل النص والسياق إلى المزوّد وقد تُطبّق رسوم.": "Text and context go to your provider. Fees may apply."
+  "يُرسل النص والسياق إلى المزوّد وقد تُطبّق رسوم.": "Text and context go to your provider. Fees may apply.",
+  "الخدمة غير متاحة مؤقتًا (HTTP 503). حاول لاحقًا.": "Service temporarily unavailable (HTTP 503). Try again later.",
+  "تجاوزت حدّ الطلبات مؤقتًا (HTTP 429). حاول لاحقًا.": "Rate limit reached (HTTP 429). Try again later.",
+  "رفضت الخدمة الاعتماد (HTTP 401). راجع المفتاح وصيغة المصادقة.": "Authentication failed (HTTP 401). Check the key and authentication format.",
+  "منعت الخدمة الوصول (HTTP 403). راجع صلاحيات النموذج وسياسة الخدمة.": "Access denied (HTTP 403). Check model access and service policy.",
+  "لم تجد الخدمة المسار أو النموذج (HTTP 404). راجع العنوان ومعرّف النموذج.": "Endpoint or model not found (HTTP 404). Check the URL and model ID.",
+  "انتهت مهلة بوابة الخدمة (HTTP 504).": "Gateway timeout (HTTP 504).",
+  "الخدمة غير متاحة مؤقتًا": "Service temporarily unavailable",
+  "تجاوزت حدّ الطلبات": "Rate limit reached",
+  "إعادة المحاولة خلال": "Retrying in",
+  "ثوانٍ": "s"
 }

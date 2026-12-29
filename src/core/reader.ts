@@ -45,9 +45,12 @@ export function firstResult(start: number, now: number) {
 
 export const unknownOutcome = 'قد يكون الطلب احتُسب. لم نُعد إرساله.'
 export const limit = 30
-export class RateLimit extends Problem {
-  constructor(readonly delay: number) {
-    super('رفضت الخدمة الطلب مؤقتًا. حاول لاحقًا.')
+export class ProviderFailure extends Problem {}
+export class TransientFailure extends ProviderFailure {
+  constructor(readonly status: 429 | 503, readonly delay: number) {
+    super(status === 503
+      ? 'الخدمة غير متاحة مؤقتًا (HTTP 503). حاول لاحقًا.'
+      : 'تجاوزت حدّ الطلبات مؤقتًا (HTTP 429). حاول لاحقًا.')
   }
 }
 export function retryDelay(raw: string | null, now = Date.now()) {
@@ -57,25 +60,43 @@ export function retryDelay(raw: string | null, now = Date.now()) {
   return NaN
 }
 
-export async function retryOnce<T>(attempt: () => Promise<T>, signal: AbortSignal) {
-  try {
-    return await attempt()
-  } catch (error) {
-    if (!(error instanceof RateLimit) || !(error.delay >= 0 && error.delay <= 2147483647))
-      throw error
+export interface RetryWait {
+  status: 429 | 503
+  until: number
+}
+
+export async function retryTransient<T>(
+  attempt: () => Promise<T>,
+  signal: AbortSignal,
+  waiting?: (wait?: RetryWait) => void,
+) {
+  for (let retries = 0; ; retries++) {
     signal.throwIfAborted()
-    await new Promise<void>((resolve, reject) => {
-      const abort = () => {
-        clearTimeout(timer)
-        reject(signal.reason)
+    try {
+      return await attempt()
+    } catch (error) {
+      if (!(error instanceof TransientFailure)) throw error
+      if (retries >= (error.status === 503 ? 2 : 1)) throw error
+      const delay = error.status === 503 ? Math.max(1000 * 2 ** retries, error.delay) : error.delay
+      // Never shorten a long Retry-After or keep a dormant MV3 worker waiting indefinitely.
+      if (!Number.isFinite(delay) || delay < 0 || delay > 20_000) throw error
+      signal.throwIfAborted()
+      waiting?.({ status: error.status, until: Date.now() + delay })
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const abort = () => {
+            clearTimeout(timer)
+            reject(signal.reason)
+          }
+          const timer = setTimeout(() => {
+            signal.removeEventListener('abort', abort)
+            resolve()
+          }, delay)
+          signal.addEventListener('abort', abort, { once: true })
+        })
+      } finally {
+        waiting?.()
       }
-      const timer = setTimeout(() => {
-        signal.removeEventListener('abort', abort)
-        resolve()
-      }, error.delay)
-      signal.addEventListener('abort', abort, { once: true })
-    })
-    signal.throwIfAborted()
-    return attempt()
+    }
   }
 }

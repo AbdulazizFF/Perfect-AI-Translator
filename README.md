@@ -8,7 +8,7 @@
 <p align="center" dir="ltr">Translate web pages or selected text with your own AI provider. Read the translation on its own or compare it with the original.</p>
 
 <p align="center">
-  <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.3/Perfect-AI-Translator-0.5.3-chrome.zip"><strong>Download for Chromium · v0.5.3</strong></a> ·
+  <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.5/Perfect-AI-Translator-0.5.5-chrome.zip"><strong>Download for Chromium · v0.5.5</strong></a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="LICENSE">MPL-2.0</a> ·
   <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/issues/new">Report an issue</a>
@@ -18,9 +18,15 @@
 
 *The screenshots show a sample article with prepared translations from a local test server.*
 
+## What's new in 0.5.5?
+
+- Translations stay upright on pages that flip headings or rotate text containers.
+- A countdown shows when the extension will retry a busy provider. Choose **Stop** to cancel.
+- If a gateway timeout (`504`) interrupts a page, choose **Preview remaining text** to review the remaining text before sending it. Completed paragraphs stay visible.
+
 ## Download
 
-Under [release assets](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.3), choose `Perfect-AI-Translator-0.5.3-chrome.zip`. The **Code → Download ZIP** and **Source code** archives require a build. Loading either directly can cause a missing manifest error.
+Under [release assets](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.5), choose `Perfect-AI-Translator-0.5.5-chrome.zip`. The **Code → Download ZIP** and **Source code** archives require a build. Loading either directly can cause a missing manifest error.
 
 ## First install
 
@@ -33,7 +39,7 @@ Under [release assets](https://github.com/AbdulazizFF/Perfect-AI-Translator/rele
 
 1. Keep the same browser profile and installation folder. **Do not remove the extension.** Removal clears local data. Exported JSON excludes keys.
 2. Close the popup and settings. Extract the new ZIP separately, then copy the contents into the original installation folder. Replace the old files, keeping `manifest.json` at the same path.
-3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.3`, refresh open web pages and check the saved model. A saved key stays hidden.
+3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.5`, refresh open web pages and check the saved model. A saved key stays hidden.
 4. If setup opens again, check the original profile and installation path before entering credentials.
 
 Check the installation path in **Details**. If you selected a different provider by mistake, return to the saved connection before saving. For an unknown field error, reload the extension and reopen settings. See Chrome’s [installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) and [storage reference](https://developer.chrome.com/docs/extensions/reference/api/storage).
@@ -139,6 +145,14 @@ Fast batching starts enabled unless you customized batch size or text limits. Th
 
 Verified batches appear as they finish. A short page may fit in one request. On failure, completed batches remain visible. When attempts run out, preview the remaining text with the same language pair and explicitly approve a new budget to continue. Additional requests may incur charges.
 
+### When a provider is busy
+
+During translation, a 503 response retries only the current request up to twice, after 1 and 2 seconds. A 429 response retries once. The extension respects a longer `Retry-After` and stops if the requested wait exceeds 20 seconds. The popup shows the remaining wait. Choose **Stop** to cancel. Every attempt counts toward the approved limit and may incur charges.
+
+A 504 response or an uncertain timeout is never retried automatically. If part of the page is already translated, preview the rest in the same tab with the same languages before confirming. Completed passages stay in place. Connection tests in settings run once.
+
+For 401, check the key and authentication format. For 403, check provider permissions. For 404, check the full endpoint and model ID.
+
 ## Save credentials locally
 
 The extension encrypts keys and secret headers in your browser profile. A non-exportable IndexedDB key allows automatic access after restart. Anyone using the unlocked profile may use the connection. Keep secrets out of the extension folder and JSON files. Keys are excluded from export and sync.
@@ -185,7 +199,7 @@ npm run browser
 npm run package
 ```
 
-Set `CHROMIUM_PATH` to a compatible browser executable to skip the download. The browser command builds and runs Playwright with temporary profiles. Packaging creates `.output/ai-translator-extension-0.5.3-chrome.zip`. After building, run `npx playwright test tests/browser/transfer.spec.ts` for transfer tests alone.
+Set `CHROMIUM_PATH` to a compatible browser executable to skip the download. The browser command builds and runs Playwright with temporary profiles. Packaging creates `.output/ai-translator-extension-0.5.5-chrome.zip`. After building, run `npx playwright test tests/browser/transfer.spec.ts` for transfer tests alone.
 
 - **Provider support** — Configure the endpoint, model and headers for compatible services. For a new protocol, update the schema, [connection type](src/core/config.ts), [settings](entrypoints/options/index.html), [serialization](src/providers/protocol.ts) and [headers](src/core/headers.ts). Keep network access in the [transport layer](src/platform/transport.ts). Test partial responses, destination changes, relinking and export.
 - **New rules** — Update the schema and `resolve` in [config.ts](src/core/config.ts). Preserve precedence from blocks through tab, host, user and defaults. Update controls and messages. Cover limits, conflicts and rollback in [unit](tests/unit) and [browser tests](tests/browser). Regenerate `generated.cjs` through the build.

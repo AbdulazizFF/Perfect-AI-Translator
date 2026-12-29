@@ -1,3 +1,4 @@
+import { translationLayout, type TranslationLayout } from '../src/platform/translation-layout'
 import { t, setLocale } from '../src/i18n/locale'
 import { fontFor, type FontMap } from '../src/themes/fonts'
 import { fragments, type Fragment } from '../src/platform/markdown'
@@ -173,7 +174,7 @@ function scan(
     const item = outputs.get(element)
     const cached =
       item?.hidden &&
-      (element.hidden || element.firstElementChild?.hasAttribute('data-ai-original')) &&
+      (element.hidden || element.querySelector(':scope > [data-ai-original]')) &&
       item.original === element.textContent
     if (cached ? element.parentElement?.closest(excluded) : element.closest(excluded)) continue
     const title = /^H[1-6]$/.test(element.tagName)
@@ -403,20 +404,11 @@ export default defineContentScript({
         read(item.element, item.range, new Map(), !!article) === item.segment.text
       )
     }
-    function layout(element: HTMLElement) {
-      const parent = element.parentElement
-      return {
-        fontSize: getComputedStyle(element).fontSize,
-        inside:
-          element.matches('td,th,li,dt,dd') ||
-          (parent && /flex|grid/.test(getComputedStyle(parent).display)),
-      }
-    }
     function show(
       item: Candidate,
       translation: string,
       command: Extract<ReaderCommand, { kind: 'show' }>,
-      { fontSize, inside } = layout(item.element),
+      { fontSize, inside, transform, before }: TranslationLayout,
     ) {
       const { target, contexts, profile } = command
       const key = crypto.randomUUID()
@@ -424,8 +416,12 @@ export default defineContentScript({
       output.dataset.aiTranslation = ''
       output.dir = direction(translation, target, smart)
       output.lang = target
+      // Keep the site's typography and colors but isolate placement and orientation.
       output.style.cssText =
-        'border-inline-start:3px solid #126448;padding-inline-start:14px;line-height:1.65;unicode-bidi:isolate;overflow-wrap:break-word;text-align:start;white-space:normal;min-width:0;max-width:100%;box-sizing:border-box'
+        'border-inline-start:3px solid #126448;padding-inline-start:14px;line-height:1.65;unicode-bidi:isolate;overflow-wrap:break-word;text-align:start;white-space:normal;min-width:0;max-width:100%;box-sizing:border-box;' +
+        'display:block!important;position:static!important;float:none!important;writing-mode:horizontal-tb!important;' +
+        'rotate:none!important;scale:none!important;translate:none!important;transform-origin:center!important;' +
+        'animation:none!important;transition:none!important;transform:' + transform + '!important'
       output.style.fontSize = fontSize
       output.style.fontFamily = fontFor(fonts, target)
       output.textContent = translation
@@ -452,7 +448,10 @@ export default defineContentScript({
         originals.set(element, wrapper)
       }
       if (hidden) original(element).hidden = true
-      if (inside || element.matches('body')) element.append(output)
+      if (inside) {
+        if (before) element.prepend(output)
+        else element.append(output)
+      } else if (before) element.before(output)
       else element.after(output)
       outputs.set(element, {
         inline,
@@ -590,9 +589,10 @@ export default defineContentScript({
           unwrap(retry)
         }
         // Measure the validated batch before writing to avoid repeated layout.
+        const layout = translationLayout()
         const styles = selected.map(({ element }) => layout(element))
         selected.forEach((candidate, index) =>
-          show(candidate, command.translations[index]!, command, styles[index]),
+          show(candidate, command.translations[index]!, command, styles[index]!),
         )
         layer.update()
         selected = []

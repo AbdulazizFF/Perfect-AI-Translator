@@ -6,7 +6,7 @@ import { ordered } from '../providers/openai-chat'
 import type { Plan } from '../core/plan'
 import type { Access } from './vault'
 
-import { RateLimit, retryDelay, unknownOutcome } from '../core/reader'
+import { TransientFailure, ProviderFailure, retryDelay, unknownOutcome } from '../core/reader'
 const revoked = new Set<string>()
 const rebind = new Problem('تعذر الاتصال. راجع الوجهة وأعد ربط المفتاح من الإعدادات.')
 
@@ -83,8 +83,16 @@ export async function send(
       }
       throw new Problem('تعذر الاتصال بسبب تحويل. راجع العنوان.')
     }
-    if (response.status === 429)
-      throw new RateLimit(retryDelay(response.headers.get('Retry-After')))
+    if (response.status === 429 || response.status === 503)
+      throw new TransientFailure(response.status, retryDelay(response.headers.get('Retry-After')))
+    if (response.status === 401)
+      throw new Problem('رفضت الخدمة الاعتماد (HTTP 401). راجع المفتاح وصيغة المصادقة.')
+    if (response.status === 403)
+      throw new Problem('منعت الخدمة الوصول (HTTP 403). راجع صلاحيات النموذج وسياسة الخدمة.')
+    if (response.status === 404)
+      throw new Problem('لم تجد الخدمة المسار أو النموذج (HTTP 404). راجع العنوان ومعرّف النموذج.')
+    if (response.status === 504)
+      throw new ProviderFailure('انتهت مهلة بوابة الخدمة (HTTP 504). ' + unknownOutcome)
     if (!response.ok)
       throw new Problem('رفضت الخدمة الطلب (HTTP ' + response.status + '). راجع العنوان والنموذج.')
     // Chrome can suspend an idle worker while an already-open stream is read.
@@ -122,7 +130,7 @@ export async function send(
         : error instanceof SyntaxError
           ? 'وصل رد غير صالح بصيغة JSON.'
           : 'تعذر إكمال الاتصال بالخدمة. تحقق من الشبكة وإذن المضيف.'
-    throw new Problem(reason + ' ' + unknownOutcome)
+    throw new ProviderFailure(reason + ' ' + unknownOutcome)
   } finally {
     clearTimeout(timer)
     clearInterval(heartbeat)

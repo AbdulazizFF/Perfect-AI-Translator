@@ -25,7 +25,7 @@ import {
   type Plan,
   type Segment,
 } from '../src/core/plan'
-import { languageTag, limit, retryOnce, unknownOutcome, type Reading } from '../src/core/reader'
+import { languageTag, limit, retryTransient, TransientFailure, ProviderFailure, type RetryWait, unknownOutcome, type Reading } from '../src/core/reader'
 import { PageLimit, ledger, recordResult, reserve, withSlot } from '../src/platform/ledger'
 import type { Preferences, Connection } from '../src/core/config'
 import type { Access } from '../src/platform/vault'
@@ -106,6 +106,7 @@ async function reader(tabId: number, documentId: string, command: ReaderCommand)
 }
 
 interface Job extends Preview {
+  waiting?: RetryWait
   controller: AbortController
   access?: Access
   providerSession: string
@@ -202,7 +203,7 @@ async function network(job: Job, sample: Plan) {
     preferences,
     controller: { signal },
   } = job
-  return retryOnce(
+  return retryTransient(
     () =>
       withSlot(async () => {
         await verify(job)
@@ -219,10 +220,19 @@ async function network(job: Job, sample: Plan) {
           return result
         } catch (error) {
           await finish(null, error instanceof Problem ? error.message : unknownOutcome)
+          if (error instanceof TransientFailure) {
+            const maximum = preferences.requestLimit ?? limit
+            if ((await ledger(documentId)).attempts.length >= job.approvedOffset + maximum)
+              throw new PageLimit('وصلت إلى حد الصفحة (' + maximum + ' محاولة).')
+          }
           throw error
         }
       }, signal),
     signal,
+    (wait) => {
+      job.waiting = wait
+      if (!signal.aborted) progress(job, 'جارٍ الترجمة')
+    },
   )
 }
 
@@ -278,6 +288,7 @@ function progress(job: Job, message: string, paused = false) {
   void chrome.runtime
     .sendMessage({
       kind: 'progress',
+      waiting: job.waiting,
       paused,
       id: job.id,
       message,
@@ -351,8 +362,10 @@ async function pump(job: Job, first?: Segment) {
       if (jobs.get(job.tabId) !== job) return
       stop(job.tabId)
       const message = error instanceof Problem ? error.message : unknownOutcome
-      const paused = error instanceof PageLimit && job.reading.scope === 'page'
-      const notice = paused ? message + ' عاين الباقي للموافقة على محاولات إضافية.' : message
+      const atLimit = error instanceof PageLimit
+      const paused = job.reading.scope === 'page' &&
+        (atLimit || (error instanceof ProviderFailure && job.completed > 0))
+      const notice = paused && atLimit ? message + ' عاين الباقي للموافقة على محاولات إضافية.' : message
       if (paused) {
         const { documentId, reading, completed, cached } = job
         const saved: PausedPage = {
@@ -403,6 +416,7 @@ async function state(tabId: number) {
   })
   return {
     id: job?.id,
+    waiting: job?.waiting,
     paused: !!paused,
     reading: job?.reading ?? paused?.reading,
     profile: job?.preferences.profile ?? paused?.profile,
@@ -760,6 +774,9 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
       )
         throw changed
     }
+    const saved = (await chrome.storage.session.get(pauseKey(tabId)))[pauseKey(tabId)] as
+      PausedPage | undefined
+    const resume = !replay && reading.scope === 'page' && saved?.documentId === documentId
     const spent = (await ledger(documentId)).attempts.length
     const maximum = preferences.requestLimit ?? limit
     // Only a new, explicitly labelled confirmation can approve another bounded run.
@@ -774,7 +791,7 @@ async function handle(command: Command, options: boolean, replay?: Replay) {
       ),
       smart: (await chrome.storage.local.get('smartDirection')).smartDirection === true,
       retry: command.retry,
-      resume: approvedOffset > 0 && !command.force,
+      resume: (resume || approvedOffset > 0) && !command.force,
       batchSize: reading.scope === 'page' ? (preferences.batchSize ?? 1) : 1,
       sourceLimit: sourceCap(preferences),
       id,
