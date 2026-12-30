@@ -304,3 +304,47 @@ test('provider presets are local drafts, with no secret reuse or implicit grants
     await context.close()
   }
 })
+
+test('popup checks only on demand, links to trusted GitHub assets and delegates store updates', async () => {
+  const context = await launch()
+  try {
+    const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker')
+    const popup = await context.newPage()
+    await popup.setViewportSize({ width: 388, height: 600 })
+    let checks = 0
+    const repo = 'AbdulazizFF/Perfect-AI-Translator'
+    await popup.route('https://api.github.com/repos/' + repo + '/releases/latest', route => {
+      checks++
+      return route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        json: {
+          tag_name: 'v0.99.10',
+          assets: [{ name: 'Perfect-AI-Translator-0.99.10-chrome.zip', browser_download_url: 'https://invalid.example' }],
+        },
+      })
+    })
+    await popup.goto(worker.url().replace('background.js', 'popup.html'))
+    await expect(popup.locator('#welcome')).toBeVisible()
+    expect(checks).toBe(0)
+    const icon = popup.locator('#updates')
+    await icon.click()
+    await expect(popup.locator('#updateLink')).toHaveAttribute('href',
+      'https://github.com/' + repo + '/releases/download/v0.99.10/Perfect-AI-Translator-0.99.10-chrome.zip')
+    await expect(icon).toHaveClass(/available/)
+    await popup.reload()
+    await expect(icon).toHaveClass(/available/)
+    await popup.evaluate(() => {
+      Object.defineProperty(chrome.management, 'getSelf', { value: async () => ({ installType: 'normal' }) })
+      Object.defineProperty(chrome.runtime, 'requestUpdateCheck', {
+        value: async () => ({ status: 'no_update' }),
+      })
+    })
+    await icon.click()
+    await expect(popup.locator('#updateStatus')).toContainText('المتجر')
+    await expect(popup.locator('#updateLink')).toBeHidden()
+    await expect(icon).not.toHaveClass(/available/)
+    expect(checks).toBe(1)
+  } finally {
+    await context.close()
+  }
+})

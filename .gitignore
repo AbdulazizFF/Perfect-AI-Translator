@@ -5,3 +5,11 @@ test-results/
 playwright-report/
 src/contracts/generated.cjs
 dist/
+
+# Local developer settings and credentials
+AGENTS.local.md
+.env
+.env.*
+!.env.example
+*.pem
+*.crx

@@ -1,0 +1,33 @@
+name: Verify extension
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run verify
+      - name: Check installable ZIP
+        run: |
+          zip=".output/ai-translator-extension-$(node -p "require('./package.json').version")-chrome.zip"
+          unzip -tq "$zip"
+          for file in manifest.json background.js popup.html options.html LICENSE NOTICE PRIVACY.md; do
+            unzip -p "$zip" "$file" | cmp - ".output/chrome-mv3/$file"
+          done

@@ -466,5 +466,16 @@
   "الخدمة غير متاحة مؤقتًا": "Service temporarily unavailable",
   "تجاوزت حدّ الطلبات": "Rate limit reached",
   "إعادة المحاولة خلال": "Retrying in",
-  "ثوانٍ": "s"
+  "ثوانٍ": "s",
+  "التحقق من التحديثات": "Check for updates",
+  "يتوفر تحديث": "Update available",
+  "فتح صفحة الإصدارات": "View releases",
+  "لا يوجد إصدار أحدث.": "No newer release is available.",
+  "تنزيل التحديث": "Download update",
+  "فكّ الضغط واستبدل الملفات في المجلد نفسه، ثم أعد تحميل الإضافة من صفحة الإضافات دون إزالتها.": "Extract the ZIP into the same folder and replace the files. Reload the extension without removing it.",
+  "الفحص محدود مؤقتًا. سيعاود المتصفح الفحص تلقائيًا.": "Checks are temporarily limited. Your browser will check again automatically.",
+  "سيتولى المتصفح التحديث تلقائيًا. أغلق نافذة الإضافة وصفحة إعداداتها.": "Your browser will update automatically. Close the popup and extension settings.",
+  "لا يوجد تحديث متاح من المتجر الآن.": "No store update is available right now.",
+  "جارٍ التحقق من التحديثات…": "Checking for updates…",
+  "تعذّر التحقق من التحديثات. حاول لاحقًا.": "Could not check for updates. Try again later."
 }

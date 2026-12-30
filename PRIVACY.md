@@ -1,6 +1,6 @@
 # Perfect AI Translator privacy policy
 
-Effective December 28, 2026 · [العربية](#الخصوصية)
+Effective December 30, 2026 · [العربية](#الخصوصية)
 
 Perfect AI Translator uses your data to translate and display web content, remember your preferences and restore translations. You choose the AI provider or local server. Requests go directly to that endpoint. The developer operates no translation relay and receives no copy of your translation requests.
 
@@ -11,6 +11,10 @@ Perfect AI Translator uses your data to translate and display web content, remem
 - **Authentication information.** Connection tests send a test prompt. Both tests and translation requests can include your API key and configured authentication headers. Remote endpoints use HTTPS. HTTP is allowed only for local loopback endpoints.
 
 A remote provider can see network information such as your IP address. Its policies determine how it uses and retains requests. Check those policies before sending private content. Contact the provider to request deletion. Stopping translation or clearing local data cannot recall a request already sent.
+
+## Update checks
+
+When you click the update icon in an unpacked installation, the extension requests the latest public release from GitHub. GitHub receives normal network information such as your IP address. The request excludes credentials, page content and browsing addresses. Store installations use the browser's update service. The extension remembers the available version locally to show an indicator.
 
 ## What the extension processes on your device
 
@@ -30,7 +34,7 @@ The extension does not sell user data, use it for advertising, analytics or cred
 
 <div dir="rtl">
 
-تسري هذه السياسة من 28 ديسمبر 2026.
+تسري هذه السياسة من 30 ديسمبر 2026.
 
 تستخدم إضافة Perfect AI Translator بياناتك لترجمة محتوى الويب وعرضه وحفظ تفضيلاتك واستعادة الترجمات. تختار أنت مزوّد الذكاء الاصطناعي أو الخادم المحلي. تُرسل الطلبات مباشرةً إلى الوجهة التي تختارها. لا يشغّل المطوّر خادمًا وسيطًا للترجمة ولا يتلقّى نسخة من طلباتك.
 
@@ -41,6 +45,10 @@ The extension does not sell user data, use it for advertising, analytics or cred
 - **معلومات المصادقة.** يرسل اختبار الاتصال نصًا تجريبيًا. قد تتضمن طلبات الاختبار والترجمة مفتاح الخدمة وترويسات المصادقة التي تضبطها. تستخدم الاتصالات البعيدة HTTPS ويُسمح بـ HTTP فقط للخوادم المحلية على الجهاز نفسه عبر عنوان الاسترجاع المحلي.
 
 يمكن للمزوّد البعيد الاطلاع على معلومات الشبكة مثل عنوان IP. تحدّد سياساته كيفية استخدام الطلبات ومدة الاحتفاظ بها. راجعها قبل إرسال محتوى خاص وتواصل معه لطلب الحذف. لا يمكن سحب طلب سبق إرساله بإيقاف الترجمة أو مسح البيانات المحلية.
+
+### التحقق من التحديثات
+
+عند الضغط على أيقونة التحديث في نسخة مثبّتة من مجلد، تطلب الإضافة معلومات أحدث إصدار عام من GitHub. يتلقى GitHub معلومات الشبكة المعتادة مثل عنوان IP. لا يشمل الطلب بيانات الاعتماد أو محتوى الصفحات أو عناوين التصفح. تستخدم نسخة المتجر خدمة التحديث في المتصفح. تحفظ الإضافة رقم الإصدار المتاح محليًا لإظهار مؤشر التحديث.
 
 ### ما تعالجه الإضافة على جهازك
 

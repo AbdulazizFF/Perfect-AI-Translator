@@ -769,3 +769,62 @@ html[lang='en'] #endpoint:empty:before {
 .popup:lang(ar) #memoryBadge {
   font-size: 12px;
 }
+
+.popup .headerTools {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.popup header #updates {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  padding: 0;
+  color: var(--green);
+  border-radius: 50%;
+}
+.headerTools #settings {
+  margin-top: 0;
+  padding-inline: 4px;
+}
+#updates svg {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+.popup header #updates:hover,
+.popup header #updates[aria-expanded='true'] {
+  background: var(--wash);
+}
+#updates.available::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 2px;
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--card);
+}
+#updatePanel {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.65;
+}
+#updateVersion {
+  display: block;
+  color: var(--green);
+}
+#updateLink:not([hidden]) {
+  display: block;
+  width: fit-content;
+  margin-top: 5px;
+  color: var(--green);
+  font-weight: 700;
+}

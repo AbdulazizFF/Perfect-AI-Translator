@@ -8,8 +8,9 @@
 <p align="center" dir="ltr">Translate web pages or selected text with your own AI provider. Read the translation on its own or compare it with the original.</p>
 
 <p align="center">
-  <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.5/Perfect-AI-Translator-0.5.5-chrome.zip"><strong>Download for Chromium · v0.5.5</strong></a> ·
+  <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/download/v0.5.6/Perfect-AI-Translator-0.5.6-chrome.zip"><strong>Download for Chromium · v0.5.6</strong></a> ·
   <a href="PRIVACY.md">Privacy</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="LICENSE">MPL-2.0</a> ·
   <a href="https://github.com/AbdulazizFF/Perfect-AI-Translator/issues/new">Report an issue</a>
 </p>
@@ -18,15 +19,15 @@
 
 *The screenshots show a sample article with prepared translations from a local test server.*
 
-## What's new in 0.5.5?
+## What's new in 0.5.6?
 
-- Translations stay upright on pages that flip headings or rotate text containers.
-- A countdown shows when the extension will retry a busy provider. Choose **Stop** to cancel.
-- If a gateway timeout (`504`) interrupts a page, choose **Preview remaining text** to review the remaining text before sending it. Completed paragraphs stay visible.
+- Click the circular arrow beside **Settings** to check for updates. A dot on the icon indicates that the last check found a newer version.
+- Unpacked installations offer a GitHub download. Store installations ask the browser to check for updates. No new permissions are required.
+- The [contribution guide](CONTRIBUTING.md) explains how to build and test the extension without an API key.
 
 ## Download
 
-Under [release assets](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.5), choose `Perfect-AI-Translator-0.5.5-chrome.zip`. The **Code → Download ZIP** and **Source code** archives require a build. Loading either directly can cause a missing manifest error.
+Under [release assets](https://github.com/AbdulazizFF/Perfect-AI-Translator/releases/tag/v0.5.6), choose `Perfect-AI-Translator-0.5.6-chrome.zip`. The **Code → Download ZIP** and **Source code** archives require a build. Loading either directly can cause a missing manifest error.
 
 ## First install
 
@@ -37,9 +38,13 @@ Under [release assets](https://github.com/AbdulazizFF/Perfect-AI-Translator/rele
 
 ## Update and keep your settings
 
+**Chrome Web Store:** Your browser installs available updates automatically. GitHub and store versions may differ while a release is under review.
+
+**GitHub:** If you have version 0.5.5 or earlier, use the download link above. Starting with 0.5.6, you can also check from the popup. Follow these steps after downloading the ZIP.
+
 1. Keep the same browser profile and installation folder. **Do not remove the extension.** Removal clears local data. Exported JSON excludes keys.
 2. Close the popup and settings. Extract the new ZIP separately, then copy the contents into the original installation folder. Replace the old files, keeping `manifest.json` at the same path.
-3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.5`, refresh open web pages and check the saved model. A saved key stays hidden.
+3. On the extensions page, click **Reload ↻** on the existing extension card. Verify version `0.5.6`, refresh open web pages and check the saved model. A saved key stays hidden.
 4. If setup opens again, check the original profile and installation path before entering credentials.
 
 Check the installation path in **Details**. If you selected a different provider by mistake, return to the saved connection before saving. For an unknown field error, reload the extension and reopen settings. See Chrome’s [installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) and [storage reference](https://developer.chrome.com/docs/extensions/reference/api/storage).
@@ -192,14 +197,13 @@ Use Node.js 24.24, npm 11 and OpenSSL for local test certificates. Run from a cl
 
 ```sh
 npm ci
-npm run check
-npm test
 npx playwright install chromium
-npm run browser
-npm run package
+npm run verify
 ```
 
-Set `CHROMIUM_PATH` to a compatible browser executable to skip the download. The browser command builds and runs Playwright with temporary profiles. Packaging creates `.output/ai-translator-extension-0.5.5-chrome.zip`. After building, run `npx playwright test tests/browser/transfer.spec.ts` for transfer tests alone.
+Use `npm run dev` for interactive development. For a map of the code and testing conventions, see [AGENTS.md](AGENTS.md).
+
+Set `CHROMIUM_PATH` to a compatible browser executable to skip the download. The browser command builds and runs Playwright with temporary profiles. Packaging creates `.output/ai-translator-extension-0.5.6-chrome.zip`. After building, run `npx playwright test tests/browser/transfer.spec.ts` for transfer tests alone.
 
 - **Provider support** — Configure the endpoint, model and headers for compatible services. For a new protocol, update the schema, [connection type](src/core/config.ts), [settings](entrypoints/options/index.html), [serialization](src/providers/protocol.ts) and [headers](src/core/headers.ts). Keep network access in the [transport layer](src/platform/transport.ts). Test partial responses, destination changes, relinking and export.
 - **New rules** — Update the schema and `resolve` in [config.ts](src/core/config.ts). Preserve precedence from blocks through tab, host, user and defaults. Update controls and messages. Cover limits, conflicts and rollback in [unit](tests/unit) and [browser tests](tests/browser). Regenerate `generated.cjs` through the build.

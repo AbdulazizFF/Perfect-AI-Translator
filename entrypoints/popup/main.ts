@@ -1,3 +1,4 @@
+import { setupUpdates } from './updates'
 import { locale, t, translatedMessage } from '../../src/i18n/locale'
 import '../../src/platform/font-picker'
 import { siteEditor } from '../../src/platform/site-ui'
@@ -106,6 +107,7 @@ field('reader').onclick = () =>
     await call({ kind: 'reader' })
     window.close()
   })
+setupUpdates()
 field('settings').onclick = () => chrome.runtime.openOptionsPage()
 run(async () => {
   const { fastPreference, smartDirection, translationOnly } = await chrome.storage.local.get([

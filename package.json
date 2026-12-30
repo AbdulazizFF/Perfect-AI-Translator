@@ -1,10 +1,12 @@
 {
   "name": "ai-translator-extension",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "license": "MPL-2.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node scripts/schema.mjs && wxt",
+    "verify": "npm run check && npm test && npm run browser && npm run package",
     "prepare": "node scripts/schema.mjs && wxt prepare",
     "build": "node scripts/schema.mjs && wxt build",
     "package": "node scripts/schema.mjs && wxt zip",

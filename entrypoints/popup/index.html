@@ -15,12 +15,25 @@
               /></svg></span
           ><bdi>Perfect AI Translator</bdi>
         </h1>
-        <button id="settings" type="button">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M3 7h3m4 0h11M3 17h11m4 0h3M6 5h4v4H6zM14 15h4v4h-4z" /></svg
-          >الإعدادات
-        </button>
+        <div class="headerTools">
+          <button id="updates" type="button" title="التحقق من التحديثات"
+            aria-label="التحقق من التحديثات" aria-expanded="false" aria-controls="updatePanel">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20 9a8.5 8.5 0 1 0 0 6M20 4v5h-5M12 8v8m-3-3 3 3 3-3"/>
+            </svg>
+          </button>
+          <button id="settings" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 7h3m4 0h11M3 17h11m4 0h3M6 5h4v4H6zM14 15h4v4h-4z" /></svg
+            >الإعدادات
+          </button>
+        </div>
       </header>
+      <div id="updatePanel" hidden>
+        <strong id="updateVersion" dir="ltr"></strong>
+        <span id="updateStatus" role="status"></span>
+        <a id="updateLink" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
       <div id="welcome" hidden>
         <svg class="art" viewBox="0 0 240 112" aria-hidden="true">
           <path class="track" d="M14 74Q-1 26 72 43T215 63Q240 28 193 25" />
